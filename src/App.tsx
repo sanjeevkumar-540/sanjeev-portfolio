@@ -363,7 +363,7 @@ function ContactPhoto({ photo, index }: { photo: typeof contactPhotos[number]; i
       {failed ? (
         <div role="img" aria-label={`${photo.alt} Image unavailable.`} className="grid h-full place-content-center px-3 text-center text-sm font-semibold text-[var(--text)]">{photo.label} · Photo unavailable</div>
       ) : (
-        <img src={`/assets/contact/${photo.file}.jpg`} alt={photo.alt} decoding="async" onError={() => setFailed(true)} className={`absolute inset-0 h-full w-full object-cover brightness-[0.92] sepia-[0.12] motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.03] ${photo.crop}`} />
+        <img src={`${import.meta.env.BASE_URL}assets/contact/${photo.file}.jpg`} alt={photo.alt} decoding="async" onError={() => setFailed(true)} className={`absolute inset-0 h-full w-full object-cover brightness-[0.92] sepia-[0.12] motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.03] ${photo.crop}`}/>
       )}
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#5B4CF0]/[0.12]" />
       {photo.chip && <figcaption className="absolute bottom-4 left-4 hidden rounded-full bg-[#D7F36B] px-3.5 py-2 text-xs font-bold text-black shadow-[0_4px_14px_rgba(0,0,0,0.20)] min-[681px]:block">{photo.chip}</figcaption>}
