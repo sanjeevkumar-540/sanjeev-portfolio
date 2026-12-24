@@ -209,7 +209,7 @@ function CertificationCard({ course }: { course: typeof certifications[number] }
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="grid size-[56px] shrink-0 place-items-center overflow-hidden rounded-[14px] border border-white/12 bg-white p-[6px] [&>img]:size-full [&>img]:rounded-[10px] [&>img]:object-contain [&>img]:object-center">
         {course.organization === "IxDF" && !logoFailed ? (
-          <img src="/assets/ixdf-logo.png" alt="Interaction Design Foundation (IxDF) logo" onError={() => setLogoFailed(true)} />
+          <img src={`${import.meta.env.BASE_URL}assets/ixdf-logo.png`} alt="Interaction Design Foundation (IxDF) logo"onError={() => setLogoFailed(true)}/>
         ) : course.organization === "IxDF" ? (
           <span className="text-sm font-bold text-[var(--ink)]" role="img" aria-label="IxDF logo unavailable">IxDF</span>
         ) : course.id === "google-1" && !logoFailed ? (
