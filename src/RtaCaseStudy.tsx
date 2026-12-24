@@ -32,7 +32,7 @@ export const rtaImages: CaseStudyImage[] = ([
   id, number: id.slice(-2), alt, caption,
   src: id === "image-01" ? "/assets/dubai-rta/image-01-final-screens.png"
     : id === "image-03" ? "/assets/dubai-rta/image-03-user-flow.png"
-    : id === "image-04" ? "/assets/dubai-rta/image-04-information-architecture.png"
+    : id === "image-04" ? "/assets/dubai-rta/IA-finepayment.png"
     : null,
 }));
 
