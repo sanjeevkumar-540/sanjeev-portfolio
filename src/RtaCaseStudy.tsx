@@ -1,0 +1,490 @@
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { rtaDropOffReduction } from "./caseStudies";
+import type { CaseStudyImage } from "./caseStudies";
+
+export const rtaStudy = {
+  title: "Improving Fines Payment, Dubai RTA",
+  tags: "Government · Finance · Payments",
+  description: "Redesigned the public transport fine payment journey into a simple, transparent 3-step flow.",
+  subtitle: "Redesigned the Public Transport Fine Payment experience, improving search discoverability, payment transparency and user confidence through a simplified multi-step flow.",
+  summary: [
+    ["Role", "Lead Product Designer"],
+    ["Timeline", "4 months (Q3 2026)"],
+    ["Tools", "Figma, Make, After Effects"],
+    ["Team", "[add team]"],
+  ],
+};
+
+export const rtaImages: CaseStudyImage[] = ([
+  ["image-01", "Final screens", "The three steps of the redesigned fine payment journey."],
+  ["image-02", "Journey map", "Fine verification was the point of highest anxiety."],
+  ["image-03", "User flow diagram", "Flexible search methods converge on a single guided payment flow."],
+  ["image-04", "Information architecture", "Search for fines → Review and select → Confirm and pay → Payment result"],
+  ["image-05", "Search", "Search cards make the available identifiers explicit."],
+  ["image-06", "Review and Select", "Users choose which fines to pay and verify the details."],
+  ["image-07", "Confirm and Pay", "The itemized total is visible before users commit."],
+  ["image-08", "Payment Success", "Transaction details and a receipt provide immediate confirmation."],
+  ["image-09", "Fine Evidence", "Photographic evidence can be reviewed without leaving the flow."],
+  ["image-10", "Before · Wireframe", "The wireframe establishes the order of information and actions."],
+  ["image-11", "After · Final UI", "The final UI emphasizes verification and the next action."],
+] as const).map(([id, alt, caption]) => ({
+  id, number: id.slice(-2), alt, caption,
+  src: id === "image-01" ? "/assets/dubai-rta/image-01-final-screens.png"
+    : id === "image-03" ? "/assets/dubai-rta/image-03-user-flow.png"
+    : id === "image-04" ? "/assets/dubai-rta/image-04-information-architecture.png"
+    : null,
+}));
+
+const stages = [
+  ["empathize", "Empathize"],
+  ["define", "Define"],
+  ["ideate", "Ideate"],
+  ["design", "Design"],
+  ["test", "Test"],
+] as const;
+
+const interviewRows = [
+  ["How do users identify fines?", "They rely on different identifiers and forget fine numbers", "Multi-search options"],
+  ["How do users verify fines?", "They need visual proof and violation details", "Fine review plus image"],
+  ["How do users pay multiple fines?", "They want to choose which fines to settle", "Selectable fines"],
+  ["What concerns users before payment?", "Confusion about fees and the total amount", "Fee breakdown"],
+  ["What happens after payment?", "Users look for proof of the transaction", "Download receipt"],
+];
+
+const questions = [
+  ["Fine Retrieval", "Quickly retrieve fines using the information users already have?", "Fine Number, Emirates ID and Passport search"],
+  ["Verification Before Payment", "Help users verify the displayed fines are accurate?", "Fine details, violation information, View Image"],
+  ["Managing Multiple Fines", "Give users flexibility when paying multiple fines?", "Select individual fines, pay selected fines"],
+  ["Payment Transparency", "Clarify payable amounts before users commit?", "Fee breakdown, total amount visibility, review screen"],
+  ["Post-Payment Confidence", "Reassure users after payment?", "Success screen, transaction details, receipt download"],
+];
+
+const decisions = [
+  ["Search", "Single field, dropdown, or visual search cards", "Visual search cards"],
+  ["Verification", "Summary only, expandable details, or full violation details", "Full violation details"],
+  ["Multiple fines", "Force total payment, separate per-fine flows, or selectable list", "Selectable fine list"],
+  ["Transparency", "Total only or itemized", "Itemized fee breakdown"],
+  ["After payment", "Simple message or transaction screen", "Success screen with receipt"],
+];
+
+const flow = [
+  ["Search", "Card-based search lets users choose Fine Number, Emirates ID or Passport. The input appears dynamically and Next stays disabled until the value is valid."],
+  ["Review and Select", "Users see status, amount and supporting details, can pay all or only selected fines, and confirm contact details for notifications."],
+  ["Confirm and Pay", "One screen shows selected fines, fine amount, service charges and the total. Terms must be accepted before Confirm and Pay is enabled."],
+  ["Payment Success", "A clear success message with transaction details and a prominent Download Receipt action reinforces trust."],
+  ["Fine Evidence", "View Image opens a distraction-free modal so users can verify the violation without leaving the flow."],
+];
+
+const observations = [
+  ["Users hesitated before choosing a search method", "Increased emphasis on the selected search card"],
+  ["Some overlooked the View Image action", "Improved button visibility and placement on the fine card"],
+  ["Users reviewed the fee breakdown before confirming", "Kept a separate fee summary"],
+  ["All expected a receipt right after payment", "Kept Download Receipt prominent on the success screen"],
+];
+
+const comparisons = [
+  ["Search", "Dropdown", "Card-based", "Cards helped users identify the search method faster."],
+  ["Fine display", "Table", "Cards", "Cards were easier to scan."],
+  ["Fee summary", "Inline", "Dedicated section", "A dedicated summary gave users more confidence."],
+];
+
+const accessibility = [
+  "Color contrast", "Keyboard navigation", "Visible focus states", "Clear form labels",
+  "Error messages tied to inputs", "Disabled buttons that communicate the needed action", "Readable typography and spacing",
+];
+
+const impactMeasurement = "[one line: compared drop-off in the previous payment flow vs. the redesigned flow, over what period, from which data source]";
+const impactRows = [
+  ["Users forgot fine numbers and used different identifiers", "Search by Fine Number, Emirates ID or Passport (48% of survey respondents preferred Emirates ID, 31% Fine Number, 21% Passport)", "Removed the first dead end, where users could not start"],
+  ["72% wanted violation details and 61% wanted photo evidence before paying", "Full violation details and a View Image modal", "Reduced hesitation about paying the wrong fine"],
+  ["67% preferred paying selected fines (not all)", "Selectable fines list", "Stopped the all-or-nothing payment that put people off"],
+  ["Hidden or unclear amounts caused doubt", "Itemized fee breakdown and one confirmation screen", "Removed the surprise at the last step"],
+  ["84% wanted a receipt immediately", "Success screen with Download Receipt", "Gave closure and reduced support requests"],
+];
+const impactValidation = [
+  ["6", "participants completed the journey independently"],
+  ["3 of 3", "A/B comparisons favored the redesigned version"],
+  ["7/7", "accessibility criteria passed"],
+] as const;
+
+const surface = "card-frame min-w-0 bg-[var(--surface)] p-4 sm:p-5";
+const body = "max-w-[70ch] text-sm leading-relaxed text-[var(--muted)]";
+const title = "text-base font-semibold text-[var(--heading)]";
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]";
+const chip = "rounded-full border border-[var(--card-border)] bg-[var(--page)] px-3 py-1 text-sm";
+const limeChip = "rounded-full bg-[var(--lime)] px-3 py-1 text-sm font-semibold text-[var(--ink)]";
+
+type RenderImage = (index: number) => ReactNode;
+type RenderCount = (value: number, suffix?: "%" | "/7") => ReactNode;
+
+function InfoCards({ items, columns = "sm:grid-cols-2" }: { items: readonly (readonly [string, ReactNode])[]; columns?: string }) {
+  return <div className={`grid gap-3 ${columns}`}>
+    {items.map(([heading, copy]) => (
+      <article key={heading} className={surface} data-spotlight>
+        <h3 className={title}>{heading}</h3>
+        <div className={`mt-2 ${body}`}>{copy}</div>
+      </article>
+    ))}
+  </div>;
+}
+
+function Callout({ children }: { children: ReactNode }) {
+  return <p className={`rounded-2xl border border-[var(--card-hover-border)] bg-[var(--surface)] px-4 py-3 ${body}`}>{children}</p>;
+}
+
+function Table({ headers, rows, stackCards = false }: { headers: string[]; rows: string[][]; stackCards?: boolean }) {
+  return (
+    <div className={stackCards ? "overflow-hidden md:rounded-[var(--card-radius)] md:border md:border-[var(--card-border)] md:bg-[var(--surface)]" : "card-frame overflow-hidden bg-[var(--surface)]"}>
+      <table role="table" className="block w-full table-fixed border-collapse text-left text-sm md:table">
+        <thead role="rowgroup" className="sr-only md:not-sr-only md:table-header-group">
+          <tr role="row" className="bg-[var(--page)]">
+            {headers.map((label) => <th key={label} scope="col" className="p-4 font-semibold">{label}</th>)}
+          </tr>
+        </thead>
+        <tbody role="rowgroup" className={stackCards ? "grid gap-3 md:table-row-group md:divide-y md:divide-[var(--card-border)]" : "block divide-y divide-[var(--card-border)] md:table-row-group"}>
+          {rows.map((row) => (
+            <tr role="row" key={row[0]} className={`grid gap-2 p-4 md:table-row md:p-0 ${stackCards ? "max-md:rounded-[var(--card-radius)] max-md:border max-md:border-[var(--card-border)] max-md:bg-[var(--surface)]" : ""}`}>
+              {row.map((value, index) => (
+                <td role="cell" key={headers[index]} className={`block align-top leading-relaxed md:table-cell md:p-4 ${index === 0 ? "font-semibold text-[var(--heading)]" : "text-[var(--muted)]"}`}>
+                  <span aria-hidden="true" className="block font-semibold text-[var(--accent-text)] md:hidden">{headers[index]}</span>{value}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Bullets({ items }: { items: string[] }) {
+  return <ul className="list-disc space-y-1 pl-5">{items.map((item) => <li key={item}>{item}</li>)}</ul>;
+}
+
+export function RtaSummary({ count }: { count: RenderCount }) {
+  const metrics = [
+    { value: 3, label: "Steps", detail: "Search, Review and Select, Confirm and Pay" },
+    { value: rtaDropOffReduction, suffix: "%" as const, label: "Lower checkout drop-off", highlighted: true },
+    { value: 6, label: "Usability participants" },
+    { value: 7, suffix: "/7" as const, label: "Accessibility criteria passed" },
+  ];
+  const survey = [
+    [72, "wanted violation details before paying"],
+    [61, "wanted photo evidence"],
+    [67, "preferred paying selected fines"],
+    [84, "wanted a receipt immediately"],
+  ] as const;
+
+  return <>
+    <section aria-labelledby="rta-summary" className={`${surface} mt-8 border-[var(--card-hover-border)]! sm:p-6`}>
+      <p className="mb-2 text-sm font-semibold text-[var(--accent-text)]">{rtaStudy.tags}</p>
+      <h2 id="rta-summary" className="text-2xl font-bold tracking-tight text-[var(--heading)]">30-second summary</h2>
+      <p className={`mt-2 ${body}`}>{rtaStudy.description}</p>
+      <div className="mt-5 grid gap-4 md:grid-cols-3">
+        {[
+          ["The problem", "Users could pay fines online, but struggled to find fines, verify violations, understand amounts and trust the outcome."],
+          ["What I did", "Led research, defined 5 problem areas, designed a guided 3-step flow with flexible search, evidence view, selectable fines and a transparent fee breakdown, and validated it with 6 participants."],
+          ["The result", `${rtaDropOffReduction}% reduction in checkout drop-off, with every key decision backed by research and validated in usability testing. All 7 accessibility criteria passed.`],
+        ].map(([heading, copy]) => (
+          <div key={heading} className="border-t border-[var(--card-border)] pt-3">
+            <h3 className={title}>{heading}</h3>
+            <p className={`mt-2 ${body}`}>{copy}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+    <section aria-labelledby="rta-metrics" className="mt-[var(--section-group-gap)]">
+      <h2 id="rta-metrics" className="mb-4 text-2xl font-bold tracking-tight text-[var(--heading)]">Key numbers</h2>
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {metrics.map(({ value, suffix, label, detail, highlighted }) => (
+          <div key={label} className="reveal min-w-0">
+            <div className={`${surface} flex h-full flex-col ${highlighted ? "border-[var(--lime)]/45!" : ""}`} data-spotlight>
+              <dt className="order-2 text-sm font-semibold text-[var(--heading)]">{label}</dt>
+              <dd className="mb-2 text-3xl font-bold tracking-tight text-[var(--lime)] sm:text-4xl">{count(value, suffix)}</dd>
+              {detail && <dd className={`order-3 mt-1 ${body}`}>{detail}</dd>}
+            </div>
+          </div>
+        ))}
+      </dl>
+      <h3 className={`mt-5 mb-2 ${title}`}>Survey findings</h3>
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-[var(--card-border)] py-4 lg:grid-cols-4">
+        {survey.map(([value, label]) => <li key={value} className={body}><strong className="mr-1 text-[var(--heading)]">{value}%</strong> {label}</li>)}
+      </ul>
+    </section>
+  </>;
+}
+
+function ResearchAccordion() {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <div className="card-frame bg-[var(--surface)]">
+      <button type="button" aria-expanded={expanded} aria-controls="rta-research" onClick={() => setExpanded(!expanded)} className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 rounded-[var(--card-radius)] px-4 py-3 text-left ${title} ${focus}`}>
+        See the full research <span aria-hidden="true" className="text-xl text-[var(--accent-text)]">{expanded ? "−" : "+"}</span>
+      </button>
+      <div id="rta-research" inert={!expanded} aria-hidden={!expanded} className={`grid motion-safe:transition-[grid-template-rows] motion-safe:duration-300 ${expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+        <div className="min-h-0 overflow-hidden">
+          <dl className="grid gap-4 px-4 pt-2 pb-5 sm:grid-cols-2">
+            <div><dt className={title}>User interview Q&amp;A</dt><dd className={body}>What helps users trust a fine? Violation details and photo evidence. What confirms payment? An immediate receipt.</dd></div>
+            <div><dt className={title}>Stakeholder interviews</dt><dd className={body}>[Add stakeholder interview notes and operational constraints.]</dd></div>
+            <div><dt className={title}>Empathy map</dt><dd className={body}>Users seek certainty before paying and proof afterward. Anxiety builds when the violation or payable total is unclear.</dd></div>
+            <div><dt className={title}>Affinity mapping</dt><dd className={body}>Fine Retrieval, Verification and Trust, Payment Control, Transparency, Post-Payment Confidence.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FlowViewer({ image }: { image: RenderImage }) {
+  const [active, setActive] = useState(0);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  return (
+    <div className={surface}>
+      <div role="tablist" aria-label="Final payment flow" className="flex flex-wrap gap-2">
+        {flow.map(([label], index) => (
+          <button
+            ref={(element) => { buttons.current[index] = element; }}
+            key={label}
+            type="button"
+            id={`rta-tab-${index}`}
+            role="tab"
+            aria-selected={index === active}
+            aria-controls={`rta-panel-${index}`}
+            tabIndex={index === active ? 0 : -1}
+            className={`min-h-11 cursor-pointer rounded-full border px-3 text-sm font-semibold ${index === active ? "border-[var(--accent-text)] text-[var(--heading)]" : "border-[var(--card-border)] text-[var(--muted)] hover:text-[var(--heading)]"} ${focus}`}
+            onClick={() => setActive(index)}
+            onKeyDown={(event) => {
+              const next = event.key === "Home" ? 0 : event.key === "End" ? flow.length - 1
+                : event.key === "ArrowRight" ? (index + 1) % flow.length
+                : event.key === "ArrowLeft" ? (index + flow.length - 1) % flow.length : null;
+              if (next === null) return;
+              event.preventDefault();
+              setActive(next);
+              buttons.current[next]?.focus();
+            }}
+          >{label}</button>
+        ))}
+      </div>
+      {flow.map(([label, copy], index) => (
+        <div key={label} id={`rta-panel-${index}`} role="tabpanel" aria-labelledby={`rta-tab-${index}`} hidden={index !== active} className={index === active ? "mt-5 grid gap-4 lg:grid-cols-[2fr_3fr] lg:items-center" : "hidden"}>
+          <div><h3 className={title}>{label}</h3><p className={`mt-2 ${body}`}>{copy}</p></div>
+          {image(index + 4)}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Stage({ index, intro, endsWithImage, children }: { index: number; intro?: string; endsWithImage?: boolean; children: ReactNode }) {
+  const [id, name] = stages[index];
+  return (
+    <section id={`rta-${id}`} aria-labelledby={`rta-${id}-title`} data-ends-with-image={endsWithImage ? "" : undefined} className="scroll-mt-20 border-t border-[var(--card-border)] pt-6 lg:scroll-mt-4">
+      <p className="kicker">Stage 0{index + 1}</p>
+      <h2 id={`rta-${id}-title`} tabIndex={-1} className="mt-2 text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">{name}</h2>
+      {intro && <p className={`mt-3 ${body}`}>{intro}</p>}
+      <div className="mt-5 grid gap-5">{children}</div>
+    </section>
+  );
+}
+
+function Impact({ count }: { count: RenderCount }) {
+  return (
+    <section aria-labelledby="rta-impact" className="grid gap-5 border-t border-[var(--card-border)] pt-6">
+      <header>
+        <p className="kicker">Impact</p>
+        <h2 id="rta-impact" className="mt-2 text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">Less hesitation, fewer drop-offs.</h2>
+      </header>
+      <div className="reveal">
+        <div className={`${surface} border-[var(--lime)]/45! p-5 sm:p-7`} data-spotlight>
+          <p className="text-5xl leading-none font-bold tracking-tight text-[var(--lime)] sm:text-6xl">{count(rtaDropOffReduction, "%")}</p>
+          <p className="mt-3 text-xl font-semibold text-[var(--heading)]">reduction in checkout drop-off</p>
+          <p className={`mt-4 border-t border-[var(--card-border)] pt-3 ${body}`}><strong className="font-semibold">How it was measured:</strong> {impactMeasurement}</p>
+        </div>
+      </div>
+      <div>
+        <h3 className={`mb-3 ${title}`}>Why the number moved</h3>
+        <Table headers={["Research finding", "Design decision", "Drop-off risk addressed"]} rows={impactRows} stackCards />
+      </div>
+      <div>
+        <h3 className={`mb-3 ${title}`}>Validated before launch</h3>
+        <ul className="grid gap-3 md:grid-cols-3">
+          {impactValidation.map(([value, label]) => (
+            <li key={value} className={`${surface} reveal`}>
+              <strong className="text-2xl font-bold text-[var(--heading)]">{value}</strong>
+              <p className={`mt-1 ${body}`}>{label}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <figure className={`${surface} border-s-2! border-s-[var(--accent-text)]!`}>
+        <blockquote className="max-w-[70ch] text-base leading-relaxed text-[var(--heading)]">“The redesign didn't just improve the interface — it streamlined the fine payment journey, making payments faster, clearer, and easier for users.”</blockquote>
+        <figcaption className={`mt-2 ${body}`}>Beta user feedback</figcaption>
+      </figure>
+    </section>
+  );
+}
+
+export function RtaProcess({ image, count }: { image: RenderImage; count: RenderCount }) {
+  const [active, setActive] = useState(0);
+  const rail = useRef<HTMLElement>(null);
+  const railButtons = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    const sections = stages.map(([id]) => document.getElementById(`rta-${id}`));
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const bar = rail.current;
+      if (!bar) return;
+      const bounds = bar.getBoundingClientRect();
+      const desktop = window.matchMedia("(min-width: 1024px)").matches;
+      const offset = Math.min(desktop ? bounds.top + 56 : bounds.bottom + 24, window.innerHeight * .5);
+      let next = 0;
+      sections.forEach((section, index) => {
+        if (section && section.getBoundingClientRect().top <= offset) next = index;
+      });
+      setActive(next);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
+
+  useEffect(() => {
+    const bar = rail.current;
+    const item = railButtons.current[active];
+    if (!bar || !item || bar.scrollWidth <= bar.clientWidth) return;
+    const viewport = bar.getBoundingClientRect();
+    const bounds = item.getBoundingClientRect();
+    if (bounds.left < viewport.left + 8 || bounds.right > viewport.right - 8) {
+      bar.scrollLeft += bounds.left - viewport.left - (bar.clientWidth - bounds.width) / 2;
+    }
+  }, [active]);
+
+  return (
+    <div className="mt-[var(--section-group-gap)] grid min-w-0 items-start gap-6 lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-8">
+      <nav ref={rail} aria-label="Case study process" className="card-frame sticky top-[var(--nav-offset,98px)] z-20 flex min-w-0 gap-1 overflow-x-auto bg-[var(--surface)] p-2 lg:flex-col lg:overflow-visible">
+        <p className="hidden px-3 pt-2 pb-1 text-sm font-semibold text-[var(--muted)] lg:block">Process</p>
+        {stages.map(([id, label], index) => (
+          <button
+            ref={(element) => { railButtons.current[index] = element; }}
+            key={id}
+            type="button"
+            aria-current={active === index ? "step" : undefined}
+            aria-controls={`rta-${id}`}
+            className={`flex min-h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3 text-left text-sm font-semibold motion-safe:transition-colors motion-safe:duration-200 lg:rounded-xl ${focus} ${active === index ? "bg-[var(--lime)] font-semibold! text-[var(--page)]!" : "text-[var(--muted)] hover:bg-white/6 hover:text-[var(--heading)]!"}`}
+            onClick={() => {
+              const section = document.getElementById(`rta-${id}`);
+              section?.scrollIntoView();
+              document.getElementById(`rta-${id}-title`)?.focus({ preventScroll: true });
+            }}
+          ><span className="tabular-nums">0{index + 1}</span>{label}</button>
+        ))}
+      </nav>
+      <div className="grid min-w-0 [&>*+*]:mt-[var(--section-header-gap)] [&>[data-ends-with-image]+*]:mt-10">
+        <section aria-labelledby="rta-overview" data-ends-with-image="" className="grid gap-5">
+          <h2 id="rta-overview" className="text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">Overview</h2>
+          <InfoCards items={[
+            ["The challenge", "While the existing service supported online fine payments, users struggled to locate fines, review violation details, understand payable amounts and confirm that payment succeeded. The challenge was a more transparent, confidence-driven experience without adding process complexity."],
+            ["The objective", "Design a guided 3-step experience that simplifies fine retrieval, improves violation verification, increases payment transparency and reassures users after payment."],
+          ]} />
+          {image(0)}
+        </section>
+        <Stage index={0} intro="I listened to users and stakeholders before designing anything.">
+          <InfoCards columns="md:grid-cols-3" items={[
+            ["User interviews", "Individual public transport users"],
+            ["Stakeholder interviews", "Business partners and operational stakeholders"],
+            ["Survey", "Residents and visitors"],
+          ]} />
+          <Table headers={["Question", "Finding", "Design impact"]} rows={interviewRows} />
+          <InfoCards items={[
+            ["Ahmed · 34", <><p className="mb-2">Primary persona · Frequent transit user</p><Bullets items={["Goals: Find fines quickly; pay only selected fines.", "Pain points: Forgetting fine numbers; unclear fees."]} /></>],
+            ["Michael · 41", <><p className="mb-2">Secondary persona · Occasional visitor</p><Bullets items={["Goals: Search with a passport; download proof of payment.", "Pain points: Unfamiliar identifiers; difficulty verifying a violation."]} /></>],
+          ]} />
+          <ResearchAccordion />
+          <Callout><strong className="text-[var(--heading)]">Strategic outcome:</strong> transparency is the most critical factor for user trust.</Callout>
+        </Stage>
+        <Stage index={1}>
+          <div className="mb-5">{image(1)}</div>
+          <Callout>Anxiety peaks during fine verification, so I strengthened the Verify Fines phase with photographic evidence.</Callout>
+          <ol className={`${surface} divide-y divide-[var(--card-border)]`}>
+            {questions.map(([heading, question, outcome], index) => (
+              <li key={heading} className="grid gap-2 py-3 first:pt-0 last:pb-0 md:grid-cols-[1fr_1.4fr_1fr]">
+                <h3 className={title}><span className="mr-2 text-[var(--accent-text)]">0{index + 1}</span>{heading}</h3>
+                <p className={body}><strong className="text-[var(--heading)]">How might we</strong> {question}</p>
+                <p className={body}><strong className="text-[var(--heading)]">Led to:</strong> {outcome}</p>
+              </li>
+            ))}
+          </ol>
+          <InfoCards items={[
+            ["In scope", <Bullets items={["Fine retrieval and review", "Fine selection", "Payment confirmation and receipt access"]} />],
+            ["Out of scope", <Bullets items={["Dispute process and gateway redesign", "Fine generation", "Backend calculation logic"]} />],
+          ]} />
+        </Stage>
+        <Stage index={2} endsWithImage>
+          <div>
+            <h3 className={title}>Decisions I made</h3>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {decisions.map(([heading, options, chosen]) => (
+                <article key={heading} className={surface} data-spotlight>
+                  <h4 className={title}>{heading}</h4>
+                  <p className={`mt-2 ${body}`}>{options}</p>
+                  <p className="mt-2 text-sm font-semibold text-[var(--accent-text)]">Chosen: {chosen}</p>
+                </article>
+              ))}
+            </div>
+            <p className={`mt-3 ${body}`}>Facilitated with the product owner, business analyst and customer support.</p>
+          </div>
+          <div className="grid gap-10">{image(2)}{image(3)}</div>
+        </Stage>
+        <Stage index={3} endsWithImage>
+          <div className="mb-1 sm:mb-0"><FlowViewer image={image} /></div>
+          <div>
+            <h3 className={`mb-3 ${title}`}>Wireframe to final UI</h3>
+            <div className="grid gap-10">{image(9)}{image(10)}</div>
+          </div>
+        </Stage>
+        <Stage index={4}>
+          <InfoCards columns="md:grid-cols-3" items={[
+            ["Participants", "6 participants: UAE residents and international visitors."],
+            ["Scenarios", "Search with Emirates ID, review multiple fines and pay only one, verify using View Image, pay and download the receipt."],
+            ["Objective", "Can users search, review and pay without guidance?"],
+          ]} />
+          <div><h3 className={`mb-3 ${title}`}>What I observed and changed</h3><Table headers={["Observation", "Design change"]} rows={observations} /></div>
+          <div>
+            <h3 className={`mb-3 ${title}`}>A/B results</h3>
+            <InfoCards columns="md:grid-cols-3" items={comparisons.map(([heading, a, b, finding]) => [heading, <>
+              <p>Version A: {a}</p>
+              <p className="mt-1 font-semibold text-[var(--lime)]">Version B: {b} · Winner</p>
+              <p className="mt-2">{finding}</p>
+            </>])} />
+          </div>
+          <div className={surface}>
+            <div className="flex flex-wrap items-center gap-3"><h3 className={title}>Accessibility</h3><span className={limeChip}>7/7 criteria passed</span></div>
+            <ul className="mt-3 flex flex-wrap gap-2">{accessibility.map((criterion) => <li key={criterion} className={chip}>{criterion}</li>)}</ul>
+          </div>
+          <Callout>Participants completed the payment journey independently, and the design was ready for developer handoff with only minor refinements.</Callout>
+        </Stage>
+        <Impact count={count} />
+        <section aria-labelledby="rta-outcome" className="grid gap-5 border-t border-[var(--card-border)] pt-6">
+          <h2 id="rta-outcome" className="text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">Outcome and reflection</h2>
+          <div className={surface} data-spotlight>
+            <h3 className={title}>Result</h3>
+            <p className={`mt-2 ${body}`}><strong className="text-[var(--heading)]">{rtaDropOffReduction}% reduction in checkout drop-off</strong></p>
+          </div>
+          <InfoCards items={[
+            ["What worked", "[Add the decisions that had the strongest impact.]"],
+            ["What I'd do next", "[Add follow-up research, measurements, or improvements.]"],
+          ]} />
+        </section>
+      </div>
+    </div>
+  );
+}
