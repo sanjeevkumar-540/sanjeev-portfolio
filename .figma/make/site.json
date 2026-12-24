@@ -1,0 +1,10 @@
+{
+  "description": "Showcase your UI/UX design skills with a modern, responsive portfolio website featuring case studies, skills, and contact options to attract clients.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
