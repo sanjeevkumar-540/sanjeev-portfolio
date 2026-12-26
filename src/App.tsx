@@ -1131,7 +1131,7 @@ function CaseStudyPage({ study, open, back }: { study: CaseStudy; open: OpenStud
         <header className="section-heading mt-8">
           <p className="kicker">Case study</p>
           <div className="min-w-0 wrap-anywhere">
-            <h1 id="case-study-title" tabIndex={-1}>{details.title}</h1>
+            <h1 id="case-study-title" tabIndex={-1} className="focus-visible:outline-none">{details.title}</h1>
             <p className="section-copy">{details.subtitle}</p>
           </div>
         </header>
