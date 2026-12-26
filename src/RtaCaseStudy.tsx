@@ -34,6 +34,13 @@ export const rtaImages: CaseStudyImage[] = ([
   src: id === "image-01" ? assetPath("/assets/dubai-rta/image-01-final-screens.png")
     : id === "image-03" ? assetPath("/assets/dubai-rta/image-03-user-flow.png")
     : id === "image-04" ? assetPath("/assets/dubai-rta/IA-finepayment.png")
+    : id === "image-05" ? assetPath("/assets/dubai-rta/image-05-search.png")
+    : id === "image-06" ? assetPath("/assets/dubai-rta/image-06-review-select.png")
+    : id === "image-07" ? assetPath("/assets/dubai-rta/image-07-confirm-pay.png")
+    : id === "image-08" ? assetPath("/assets/dubai-rta/image-08-payment-success.png")
+    : id === "image-09" ? assetPath("/assets/dubai-rta/image-09-fine-evidence.png")
+    : id === "image-10" ? assetPath("/assets/dubai-rta/image-10-before-wireframe.png")
+    : id === "image-11" ? assetPath("/assets/dubai-rta/image-11-after-final-ui.png")
     : null,
 }));
 
@@ -318,7 +325,7 @@ function Impact({ count }: { count: RenderCount }) {
           ))}
         </ul>
       </div>
-      <figure className={`${surface} border-s-2! border-s-[var(--accent-text)]!`}>
+      <figure className={`${surface} border-s-2!`}>
         <blockquote className="max-w-[70ch] text-base leading-relaxed text-[var(--heading)]">“The redesign didn't just improve the interface — it streamlined the fine payment journey, making payments faster, clearer, and easier for users.”</blockquote>
         <figcaption className={`mt-2 ${body}`}>Beta user feedback</figcaption>
       </figure>
