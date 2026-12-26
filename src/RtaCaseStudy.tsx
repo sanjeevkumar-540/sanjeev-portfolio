@@ -82,7 +82,7 @@ const flow = [
   ["Confirm and Pay", "One screen shows selected fines, fine amount, service charges and the total. Terms must be accepted before Confirm and Pay is enabled."],
   ["Payment Success", "A clear success message with transaction details and a prominent Download Receipt action reinforces trust."],
   ["Fine Evidence", "View Image opens a distraction-free modal so users can verify the violation without leaving the flow."],
-];
+] as const;
 
 const observations = [
   ["Users hesitated before choosing a search method", "Increased emphasis on the selected search card"],
@@ -116,20 +116,20 @@ const impactValidation = [
   ["7/7", "accessibility criteria passed"],
 ] as const;
 
-const surface = "card-frame min-w-0 bg-[var(--surface)] p-4 sm:p-5";
-const body = "max-w-[70ch] text-sm leading-relaxed text-[var(--muted)]";
-const title = "text-base font-semibold text-[var(--heading)]";
+export const surface = "card-frame min-w-0 bg-[var(--surface)] p-4 sm:p-5";
+export const body = "max-w-[70ch] text-sm leading-relaxed text-[var(--muted)]";
+export const title = "text-base font-semibold text-[var(--heading)]";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]";
-const chip = "rounded-full border border-[var(--card-border)] bg-[var(--page)] px-3 py-1 text-sm";
+export const chip = "rounded-full border border-[var(--card-border)] bg-[var(--page)] px-3 py-1 text-sm";
 const limeChip = "rounded-full bg-[var(--lime)] px-3 py-1 text-sm font-semibold text-[var(--ink)]";
 
 type RenderImage = (index: number) => ReactNode;
 type RenderCount = (value: number, suffix?: "%" | "/7") => ReactNode;
 
-function InfoCards({ items, columns = "sm:grid-cols-2" }: { items: readonly (readonly [string, ReactNode])[]; columns?: string }) {
+export function InfoCards({ items, columns = "sm:grid-cols-2", reveal = false }: { items: readonly (readonly [string, ReactNode])[]; columns?: string; reveal?: boolean }) {
   return <div className={`grid gap-3 ${columns}`}>
     {items.map(([heading, copy]) => (
-      <article key={heading} className={surface} data-spotlight>
+      <article key={heading} className={reveal ? `${surface} reveal` : surface} data-spotlight>
         <h3 className={title}>{heading}</h3>
         <div className={`mt-2 ${body}`}>{copy}</div>
       </article>
@@ -137,11 +137,11 @@ function InfoCards({ items, columns = "sm:grid-cols-2" }: { items: readonly (rea
   </div>;
 }
 
-function Callout({ children }: { children: ReactNode }) {
+export function Callout({ children }: { children: ReactNode }) {
   return <p className={`rounded-2xl border border-[var(--card-hover-border)] bg-[var(--surface)] px-4 py-3 ${body}`}>{children}</p>;
 }
 
-function Table({ headers, rows, stackCards = false }: { headers: string[]; rows: string[][]; stackCards?: boolean }) {
+export function Table({ headers, rows, stackCards = false }: { headers: string[]; rows: string[][]; stackCards?: boolean }) {
   return (
     <div className={stackCards ? "overflow-hidden md:rounded-[var(--card-radius)] md:border md:border-[var(--card-border)] md:bg-[var(--surface)]" : "card-frame overflow-hidden bg-[var(--surface)]"}>
       <table role="table" className="block w-full table-fixed border-collapse text-left text-sm md:table">
@@ -166,7 +166,7 @@ function Table({ headers, rows, stackCards = false }: { headers: string[]; rows:
   );
 }
 
-function Bullets({ items }: { items: string[] }) {
+export function Bullets({ items }: { items: string[] }) {
   return <ul className="list-disc space-y-1 pl-5">{items.map((item) => <li key={item}>{item}</li>)}</ul>;
 }
 
@@ -244,28 +244,35 @@ function ResearchAccordion() {
   );
 }
 
-function FlowViewer({ image }: { image: RenderImage }) {
+export function FlowViewer({ image, steps = flow, prefix = "rta", label = "Final payment flow", imageOffset = 4, stacked = false }: {
+  image: RenderImage;
+  steps?: readonly (readonly [string, string])[];
+  prefix?: string;
+  label?: string;
+  imageOffset?: number;
+  stacked?: boolean;
+}) {
   const [active, setActive] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   return (
     <div className={surface}>
-      <div role="tablist" aria-label="Final payment flow" className="flex flex-wrap gap-2">
-        {flow.map(([label], index) => (
+      <div role="tablist" aria-label={label} className="flex flex-wrap gap-2">
+        {steps.map(([label], index) => (
           <button
             ref={(element) => { buttons.current[index] = element; }}
             key={label}
             type="button"
-            id={`rta-tab-${index}`}
+            id={`${prefix}-tab-${index}`}
             role="tab"
             aria-selected={index === active}
-            aria-controls={`rta-panel-${index}`}
+            aria-controls={`${prefix}-panel-${index}`}
             tabIndex={index === active ? 0 : -1}
             className={`min-h-11 cursor-pointer rounded-full border px-3 text-sm font-semibold ${index === active ? "border-[var(--accent-text)] text-[var(--heading)]" : "border-[var(--card-border)] text-[var(--muted)] hover:text-[var(--heading)]"} ${focus}`}
             onClick={() => setActive(index)}
             onKeyDown={(event) => {
-              const next = event.key === "Home" ? 0 : event.key === "End" ? flow.length - 1
-                : event.key === "ArrowRight" ? (index + 1) % flow.length
-                : event.key === "ArrowLeft" ? (index + flow.length - 1) % flow.length : null;
+              const next = event.key === "Home" ? 0 : event.key === "End" ? steps.length - 1
+                : event.key === "ArrowRight" ? (index + 1) % steps.length
+                : event.key === "ArrowLeft" ? (index + steps.length - 1) % steps.length : null;
               if (next === null) return;
               event.preventDefault();
               setActive(next);
@@ -274,22 +281,24 @@ function FlowViewer({ image }: { image: RenderImage }) {
           >{label}</button>
         ))}
       </div>
-      {flow.map(([label, copy], index) => (
-        <div key={label} id={`rta-panel-${index}`} role="tabpanel" aria-labelledby={`rta-tab-${index}`} hidden={index !== active} className={index === active ? "mt-5 grid gap-4 lg:grid-cols-[2fr_3fr] lg:items-center" : "hidden"}>
+      {steps.map(([label, copy], index) => (
+        <div key={label} id={`${prefix}-panel-${index}`} role="tabpanel" aria-labelledby={`${prefix}-tab-${index}`} hidden={index !== active} className={index === active ? `mt-5 grid gap-4${stacked ? "" : " lg:grid-cols-[2fr_3fr] lg:items-center"}` : "hidden"}>
           <div><h3 className={title}>{label}</h3><p className={`mt-2 ${body}`}>{copy}</p></div>
-          {image(index + 4)}
+          {image(index + imageOffset)}
         </div>
       ))}
     </div>
   );
 }
 
-function Stage({ index, intro, endsWithImage, children }: { index: number; intro?: string; endsWithImage?: boolean; children: ReactNode }) {
-  const [id, name] = stages[index];
+type ProcessStages = readonly (readonly [string, string])[];
+
+export function Stage({ index, intro, endsWithImage, children, steps = stages, prefix = "rta" }: { index: number; intro?: string; endsWithImage?: boolean; children: ReactNode; steps?: ProcessStages; prefix?: string }) {
+  const [id, name] = steps[index];
   return (
-    <section id={`rta-${id}`} aria-labelledby={`rta-${id}-title`} data-ends-with-image={endsWithImage ? "" : undefined} className="scroll-mt-20 border-t border-[var(--card-border)] pt-6 lg:scroll-mt-4">
+    <section id={`${prefix}-${id}`} aria-labelledby={`${prefix}-${id}-title`} data-ends-with-image={endsWithImage ? "" : undefined} className="scroll-mt-20 border-t border-[var(--card-border)] pt-6 lg:scroll-mt-4">
       <p className="kicker">Stage 0{index + 1}</p>
-      <h2 id={`rta-${id}-title`} tabIndex={-1} className="mt-2 text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">{name}</h2>
+      <h2 id={`${prefix}-${id}-title`} tabIndex={-1} className="mt-2 text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">{name}</h2>
       {intro && <p className={`mt-3 ${body}`}>{intro}</p>}
       <div className="mt-5 grid gap-5">{children}</div>
     </section>
@@ -333,13 +342,13 @@ function Impact({ count }: { count: RenderCount }) {
   );
 }
 
-export function RtaProcess({ image, count }: { image: RenderImage; count: RenderCount }) {
+export function ProcessRail({ steps = stages, prefix = "rta", blackActiveText = false, children }: { steps?: ProcessStages; prefix?: string; blackActiveText?: boolean; children: ReactNode }) {
   const [active, setActive] = useState(0);
   const rail = useRef<HTMLElement>(null);
   const railButtons = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
-    const sections = stages.map(([id]) => document.getElementById(`rta-${id}`));
+    const sections = steps.map(([id]) => document.getElementById(`${prefix}-${id}`));
     let frame = 0;
     const measure = () => {
       frame = 0;
@@ -363,7 +372,7 @@ export function RtaProcess({ image, count }: { image: RenderImage; count: Render
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, []);
+  }, [prefix, steps]);
 
   useEffect(() => {
     const bar = rail.current;
@@ -380,23 +389,32 @@ export function RtaProcess({ image, count }: { image: RenderImage; count: Render
     <div className="mt-[var(--section-group-gap)] grid min-w-0 items-start gap-6 lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-8">
       <nav ref={rail} aria-label="Case study process" className="card-frame sticky top-[var(--nav-offset,98px)] z-20 flex min-w-0 gap-1 overflow-x-auto bg-[var(--surface)] p-2 lg:flex-col lg:overflow-visible">
         <p className="hidden px-3 pt-2 pb-1 text-sm font-semibold text-[var(--muted)] lg:block">Process</p>
-        {stages.map(([id, label], index) => (
+        {steps.map(([id, label], index) => (
           <button
             ref={(element) => { railButtons.current[index] = element; }}
             key={id}
             type="button"
             aria-current={active === index ? "step" : undefined}
-            aria-controls={`rta-${id}`}
-            className={`flex min-h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3 text-left text-sm font-semibold motion-safe:transition-colors motion-safe:duration-200 lg:rounded-xl ${focus} ${active === index ? "bg-[var(--lime)] font-semibold! text-[var(--page)]!" : "text-[var(--muted)] hover:bg-white/6 hover:text-[var(--heading)]!"}`}
+            aria-controls={`${prefix}-${id}`}
+            className={`flex min-h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3 text-left text-sm font-semibold motion-safe:transition-colors motion-safe:duration-200 lg:rounded-xl ${focus} ${active === index ? `bg-[var(--lime)] font-semibold! ${blackActiveText ? "text-black!" : "text-[var(--page)]!"}` : "text-[var(--muted)] hover:bg-white/6 hover:text-[var(--heading)]!"}`}
             onClick={() => {
-              const section = document.getElementById(`rta-${id}`);
+              const section = document.getElementById(`${prefix}-${id}`);
               section?.scrollIntoView();
-              document.getElementById(`rta-${id}-title`)?.focus({ preventScroll: true });
+              document.getElementById(`${prefix}-${id}-title`)?.focus({ preventScroll: true });
             }}
           ><span className="tabular-nums">0{index + 1}</span>{label}</button>
         ))}
       </nav>
       <div className="grid min-w-0 [&>*+*]:mt-[var(--section-header-gap)] [&>[data-ends-with-image]+*]:mt-10">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function RtaProcess({ image, count }: { image: RenderImage; count: RenderCount }) {
+  return (
+    <ProcessRail>
         <section aria-labelledby="rta-overview" data-ends-with-image="" className="grid gap-5">
           <h2 id="rta-overview" className="text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">Overview</h2>
           <InfoCards items={[
@@ -492,7 +510,6 @@ export function RtaProcess({ image, count }: { image: RenderImage; count: Render
             ["What I'd do next", "[Add follow-up research, measurements, or improvements.]"],
           ]} />
         </section>
-      </div>
-    </div>
+    </ProcessRail>
   );
 }

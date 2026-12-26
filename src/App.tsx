@@ -2,9 +2,10 @@ import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, RefObject } from "react";
 import image6 from "@/imports/Image__6_.jpg";
 import googleLogo from "@/imports/material-icon-theme_google1.png";
-import { caseStudies, caseStudyStages } from "./caseStudies";
+import { caseStudies } from "./caseStudies";
 import type { CaseStudy, CaseStudyImage } from "./caseStudies";
-import { RtaProcess, RtaSummary, rtaImages, rtaStudy } from "./RtaCaseStudy";
+import { RtaProcess, RtaSummary, chip, rtaImages, rtaStudy } from "./RtaCaseStudy";
+import { DocWriterProcess, DocWriterSummary, docWriterResponsibilities, docWriterStudy } from "./DocWriterCaseStudy";
 import { assetPath } from './utils/assetPath';
 
 type IconName =
@@ -959,7 +960,7 @@ function FeaturedStudies({ open }: { open: OpenStudy }) {
                 <p className="text-sm font-medium text-[var(--accent-text)]">{study.tags.join(" · ")}</p>
                 <h3 className="text-xl font-bold text-[var(--heading)]">{study.title}</h3>
                 <p className="max-w-[70ch] text-sm text-[var(--muted)]">{study.description}</p>
-                <span className="w-fit rounded-full bg-[var(--lime)] px-3 py-1 text-xs font-semibold text-[var(--ink)]">{study.result}</span>
+                <span className={`w-fit rounded-full bg-[var(--lime)] px-3 py-1 text-xs font-semibold ${study.id === "case-study-2" ? "text-black" : "text-[var(--ink)]"}`}>{study.result}</span>
                 <span className="flex items-center gap-2 text-sm font-semibold text-[var(--accent-text)]">View case study <span className="motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:translate-x-1"><Icon name="arrow" size={18} /></span></span>
               </div>
             </a>
@@ -1098,20 +1099,20 @@ function CaseStudyPage({ study, open, back }: { study: CaseStudy; open: OpenStud
   const [selected, setSelected] = useState<number | null>(null);
   const next = caseStudies.find((item) => item.id !== study.id)!;
   const isRta = study.id === "case-study-1";
-  const details = isRta ? rtaStudy : study;
+  const details = isRta ? rtaStudy : docWriterStudy;
   const images = isRta ? rtaImages : study.images;
-  const rtaImage = (index: number) => {
-    const slot = rtaImages[index];
+  const renderImage = (index: number) => {
+    const slot = images[index];
     const isTallScreen = slot.id === "image-06" || slot.id === "image-07";
     const isDiagram = slot.id === "image-03" || slot.id === "image-04";
-    const maxHeight = isTallScreen ? 720 : isDiagram ? 820 : undefined;
+    const maxHeight = !isRta || isTallScreen ? 720 : isDiagram ? 820 : undefined;
     return (
-      <figure className="reveal min-w-0">
-        <button type="button" onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); setSelected(index); }} data-spotlight aria-label={`Open image: ${slot.alt}`} className={`card-frame group relative block w-full cursor-pointer overflow-hidden rounded-2xl! bg-[var(--surface)] p-3 before:z-1! min-[681px]:p-6 ${caseFocus}`}>
+      <figure id={isRta ? undefined : slot.id} className="reveal min-w-0">
+        <button type="button" onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); setSelected(index); }} data-spotlight aria-label={`Open image: ${slot.alt}`} className={`card-frame group relative block w-full cursor-pointer overflow-hidden rounded-2xl! bg-[var(--surface)] before:z-1! ${isRta ? "p-3 min-[681px]:p-6" : "p-6"} ${caseFocus}`}>
           <StudyImage
             slot={slot}
             sizing="mx-auto h-auto w-full max-w-[min(100%,var(--rta-image-width,100%))] object-contain"
-            enlargeHint={isTallScreen}
+            enlargeHint={!isRta || isTallScreen}
             onImageLoad={maxHeight ? (image) => {
               if (image.naturalHeight) {
                 image.style.setProperty("--rta-image-width", `${maxHeight * image.naturalWidth / image.naturalHeight}px`);
@@ -1119,7 +1120,7 @@ function CaseStudyPage({ study, open, back }: { study: CaseStudy; open: OpenStud
             } : undefined}
           />
         </button>
-        <figcaption className="mt-3 w-full text-[15px] leading-normal text-[var(--muted)]"><strong className="text-[var(--heading)]">{slot.alt}.</strong> {slot.caption}</figcaption>
+        <figcaption className={`mt-3 w-full text-[15px] leading-normal text-[var(--muted)]${isRta ? "" : " max-w-[70ch]"}`}><strong className="text-[var(--heading)]">{slot.alt}.</strong> {slot.caption}</figcaption>
       </figure>
     );
   };
@@ -1138,54 +1139,25 @@ function CaseStudyPage({ study, open, back }: { study: CaseStudy; open: OpenStud
         <dl data-spotlight className="card-frame grid grid-cols-2 gap-5 bg-[var(--surface)] p-5 sm:p-6 md:grid-cols-4">
           {details.summary.map(([label, value]) => <div key={label}><dt className="text-sm font-medium uppercase tracking-wide text-[var(--muted)]">{label}</dt><dd className="mt-2 font-semibold text-[var(--heading)]">{value}</dd></div>)}
         </dl>
-        {!isRta && <div className="mt-[var(--section-group-gap)]">
-          <p className="mb-4 text-sm text-[var(--muted)]">{study.metricsNote}</p>
-          <dl className="grid grid-cols-2 gap-x-5 gap-y-4">
-            {study.metrics.map((metric) => (
-              <div key={metric.label} className="reveal border-t border-[var(--line)] pt-4">
-                <dt className="text-sm text-[var(--muted)]">{metric.label}</dt>
-                <dd className="mt-2 text-4xl font-bold tracking-tight text-[var(--heading)] sm:text-5xl"><CountUp value={metric.value} suffix={metric.suffix} /></dd>
-              </div>
-            ))}
-          </dl>
-        </div>}
+        {!isRta && <ul aria-label="Responsibilities" className="mt-4 flex flex-wrap gap-2">
+          {docWriterResponsibilities.map((item) => <li key={item} className={chip}>{item}</li>)}
+        </ul>}
       </section>
       {isRta ? <>
         <RtaSummary count={(value, suffix) => <CountUp value={value} suffix={suffix} />} />
-        <RtaProcess image={rtaImage} count={(value, suffix) => <CountUp value={value} suffix={suffix} />} />
+        <RtaProcess image={renderImage} count={(value, suffix) => <CountUp value={value} suffix={suffix} />} />
       </> : <>
-      <section aria-label="Overview" className="mt-[var(--section-space)] grid gap-6 border-t border-[var(--line)] pt-8 md:grid-cols-2">
-        {[["The problem", study.problem], ["The outcome", study.outcome]].map(([label, copy]) => (
-          <div key={label} className="reveal">
-            <h3 className="text-xl font-bold text-[var(--heading)]">{label}</h3>
-            <p className="mt-4 max-w-[70ch] leading-relaxed text-[var(--muted)]">{copy}</p>
-          </div>
-        ))}
-      </section>
-      {caseStudyStages.map((stage, index) => (
-        <section key={stage.name} aria-labelledby={`study-stage-${index}`} className="mt-[var(--section-space)]">
-          <SectionTitle kicker={`Stage ${String(index + 1).padStart(2, "0")}`} headingId={`study-stage-${index}`} title={stage.name} copy={stage.description} />
-          <div className="grid gap-5 min-[681px]:grid-cols-2">
-            {study.images.slice(stage.first - 1, stage.last).map((slot, position) => (
-              <figure key={slot.id} id={slot.id} className={`reveal min-w-0 ${position === 0 ? "min-[681px]:col-span-2" : ""}`}>
-                <button type="button" onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); setSelected(stage.first - 1 + position); }} data-spotlight aria-label={`Open image ${slot.number}`} className={`card-frame relative block aspect-video w-full cursor-pointer overflow-hidden rounded-2xl! bg-[var(--page)] before:z-1! ${caseFocus}`}>
-                  <StudyImage slot={slot} />
-                </button>
-                <figcaption className="mt-3 max-w-[70ch] text-sm text-[var(--muted)]">{slot.caption}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      ))}
+        <DocWriterSummary count={(value, suffix) => <CountUp value={value} suffix={suffix} />} />
+        <DocWriterProcess image={renderImage} />
       </>}
       <nav className="mt-[var(--section-space)]" aria-label="Case study navigation">
         <a href={`#${next.id}`} onClick={(event) => open(event, next)} data-spotlight className={`card-frame group flex min-h-24 flex-wrap items-center justify-between gap-4 bg-[var(--surface)] p-5 sm:p-6 ${caseFocus}`}>
-          <div><p className="text-sm font-semibold text-[var(--accent-text)]">Next case study</p><p className="mt-2 text-xl font-bold text-[var(--heading)]">{next.title}</p></div>
+          <div><p className="text-sm font-semibold text-[var(--accent-text)]">Next case study</p><p className="mt-2 text-xl font-bold text-[var(--heading)]">{isRta ? next.title : rtaStudy.title}</p></div>
           <span className="text-[var(--accent-text)] motion-safe:transition-transform motion-safe:group-hover:translate-x-1"><Icon name="arrow" /></span>
         </a>
         <a href="#work" onClick={back} className={`mt-4 inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-[var(--accent-text)] ${caseFocus}`}>Back to Work</a>
       </nav>
-      {selected !== null && <StudyLightbox adaptive={isRta} images={images} index={selected} setIndex={setSelected} close={() => setSelected(null)} />}
+      {selected !== null && <StudyLightbox adaptive images={images} index={selected} setIndex={setSelected} close={() => setSelected(null)} />}
     </main>
   );
 }
