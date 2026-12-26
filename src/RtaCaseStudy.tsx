@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { rtaDropOffReduction } from "./caseStudies";
 import type { CaseStudyImage } from "./caseStudies";
+import { assetPath } from './utils/assetPath';
 
 export const rtaStudy = {
   title: "Improving Fines Payment, Dubai RTA",
@@ -30,9 +31,9 @@ export const rtaImages: CaseStudyImage[] = ([
   ["image-11", "After · Final UI", "The final UI emphasizes verification and the next action."],
 ] as const).map(([id, alt, caption]) => ({
   id, number: id.slice(-2), alt, caption,
-  src: id === "image-01" ? "/assets/dubai-rta/image-01-final-screens.png"
-    : id === "image-03" ? "/assets/dubai-rta/image-03-user-flow.png"
-    : id === "image-04" ? "/assets/dubai-rta/IA-finepayment.png"
+  src: id === "image-01" ? assetPath("/assets/dubai-rta/image-01-final-screens.png")
+    : id === "image-03" ? assetPath("/assets/dubai-rta/image-03-user-flow.png")
+    : id === "image-04" ? assetPath("/assets/dubai-rta/IA-finepayment.png")
     : null,
 }));
 

@@ -5,6 +5,7 @@ import googleLogo from "@/imports/material-icon-theme_google1.png";
 import { caseStudies, caseStudyStages } from "./caseStudies";
 import type { CaseStudy, CaseStudyImage } from "./caseStudies";
 import { RtaProcess, RtaSummary, rtaImages, rtaStudy } from "./RtaCaseStudy";
+import { assetPath } from './utils/assetPath';
 
 type IconName =
   | "arrow"
