@@ -8,6 +8,7 @@ import { RtaProcess, RtaSummary, chip, rtaImages, rtaStudy } from "./RtaCaseStud
 import { DocWriterProcess, DocWriterSummary, docWriterResponsibilities, docWriterStudy } from "./DocWriterCaseStudy";
 import { assetPath } from './utils/assetPath';
 import { useInteractionSound } from "./useInteractionSound";
+import "./caseStudyRhythm.css";
 
 type IconName =
   | "arrow"
@@ -1129,8 +1130,8 @@ function CaseStudyPage({ study, open, back }: { study: CaseStudy; open: OpenStud
     const isDiagram = slot.id === "image-03" || slot.id === "image-04";
     const maxHeight = !isRta || isTallScreen ? 720 : isDiagram ? 820 : undefined;
     return (
-      <figure id={isRta ? undefined : slot.id} className="reveal min-w-0">
-        <button type="button" onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); setSelected(index); }} data-spotlight data-interaction-sound="whoosh" aria-label={`Open image: ${slot.alt}`} className={`card-frame group relative block w-full cursor-pointer overflow-hidden rounded-2xl! bg-[var(--surface)] before:z-1! ${isRta ? "p-3 min-[681px]:p-6" : "p-6"} ${caseFocus}`}>
+      <figure id={isRta ? undefined : slot.id} className="study-image reveal min-w-0">
+        <button type="button" onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); setSelected(index); }} data-spotlight data-interaction-sound="whoosh" aria-label={`Open image: ${slot.alt}`} className={`card-frame group relative block w-full cursor-pointer overflow-hidden rounded-2xl! bg-[var(--surface)] p-(--study-image-padding) before:z-1! ${caseFocus}`}>
           <StudyImage
             slot={slot}
             sizing="mx-auto h-auto w-full max-w-[min(100%,var(--rta-image-width,100%))] object-contain"
@@ -1142,24 +1143,24 @@ function CaseStudyPage({ study, open, back }: { study: CaseStudy; open: OpenStud
             } : undefined}
           />
         </button>
-        <figcaption className={`mt-3 w-full text-[15px] leading-normal text-[var(--muted)]${isRta ? "" : " max-w-[70ch]"}`}><strong className="text-[var(--heading)]">{slot.captionLead ?? `${slot.alt}.`}</strong> {slot.caption}</figcaption>
+        <figcaption className="study-muted mt-(--study-caption-gap) w-full"><strong className="text-[var(--heading)]">{slot.captionLead ?? `${slot.alt}.`}</strong> {slot.caption}</figcaption>
       </figure>
     );
   };
   usePortfolioReveals(root);
   return (
-    <main data-case-study={study.id} ref={root} className="section pt-[max(var(--section-space),calc(var(--nav-offset,98px)+32px))]! [&_.kicker]:text-xs">
+    <main data-case-study={study.id} ref={root} className="section max-w-(--study-width) pt-[calc(var(--nav-offset,98px)+var(--study-hero-gap))]! pb-(--study-section-space) [&_.kicker]:text-xs">
       <section aria-labelledby="case-study-title">
         <a href="#work" onClick={back} data-interaction-sound="close" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold text-[var(--accent-text)] ${caseFocus}`}><span aria-hidden="true" className="rotate-180"><Icon name="arrow" size={18} /></span>Back to Work</a>
-        <header className="section-heading mt-8">
+        <header className="section-heading mt-8 mb-(--study-heading-content)!">
           <p className="kicker">Case study</p>
           <div className="min-w-0 wrap-anywhere">
             <h1 id="case-study-title" tabIndex={-1} className="focus-visible:outline-none">{details.title}</h1>
-            <p className="section-copy">{details.subtitle}</p>
+            <p className="section-copy study-muted mt-(--study-heading-intro)!">{details.subtitle}</p>
           </div>
         </header>
-        <dl data-spotlight className="card-frame grid grid-cols-2 gap-5 bg-[var(--surface)] p-5 sm:p-6 md:grid-cols-4">
-          {details.summary.map(([label, value]) => <div key={label}><dt className="text-sm font-medium uppercase tracking-wide text-[var(--muted)]">{label}</dt><dd className="mt-2 font-semibold text-[var(--heading)]">{value}</dd></div>)}
+        <dl data-spotlight className="card-frame grid grid-cols-2 gap-(--study-card-gap) bg-[var(--surface)] p-(--study-card-padding) md:grid-cols-4">
+          {details.summary.map(([label, value]) => <div key={label} className="min-w-0 wrap-anywhere"><dt className="text-sm font-medium uppercase tracking-wide text-[var(--muted)]">{label}</dt><dd className="mt-(--study-tag-gap) font-semibold text-[var(--heading)]">{value}</dd></div>)}
         </dl>
         {!isRta && <ul aria-label="Responsibilities" className="mt-4 flex flex-wrap gap-2">
           {docWriterResponsibilities.map((item) => <li key={item} className={chip}>{item}</li>)}
@@ -1172,9 +1173,9 @@ function CaseStudyPage({ study, open, back }: { study: CaseStudy; open: OpenStud
         <DocWriterSummary count={(value, suffix) => <CountUp value={value} suffix={suffix} />} />
         <DocWriterProcess image={renderImage} count={(value, suffix) => <CountUp value={value} suffix={suffix} />} />
       </>}
-      <nav className="mt-[var(--section-space)]" aria-label="Case study navigation">
-        <a href={`#${next.id}`} onClick={(event) => open(event, next)} data-spotlight data-interaction-sound="whoosh" className={`card-frame group flex min-h-24 flex-wrap items-center justify-between gap-4 bg-[var(--surface)] p-5 sm:p-6 ${caseFocus}`}>
-          <div><p className="text-sm font-semibold text-[var(--accent-text)]">Next case study</p><p className="mt-2 text-xl font-bold text-[var(--heading)]">{isRta ? next.title : rtaStudy.title}</p></div>
+      <nav className="mt-(--study-section-space)" aria-label="Case study navigation">
+        <a href={`#${next.id}`} onClick={(event) => open(event, next)} data-spotlight data-interaction-sound="whoosh" className={`card-frame group flex min-h-24 flex-wrap items-center justify-between gap-4 bg-[var(--surface)] p-(--study-card-padding) ${caseFocus}`}>
+          <div><p className="text-sm font-semibold text-[var(--accent-text)]">Next case study</p><p className="mt-(--study-tag-gap) text-xl font-bold text-[var(--heading)]">{isRta ? next.title : rtaStudy.title}</p></div>
           <span className="text-[var(--accent-text)] motion-safe:transition-transform motion-safe:group-hover:translate-x-1"><Icon name="arrow" /></span>
         </a>
         <a href="#work" onClick={back} data-interaction-sound="close" className={`mt-4 inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-[var(--accent-text)] ${caseFocus}`}>Back to Work</a>

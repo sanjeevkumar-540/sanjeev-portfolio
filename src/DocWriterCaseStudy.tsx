@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { caseStudies, docWriterProcessingReduction } from "./caseStudies";
-import { body, Bullets, Callout, chip, FlowViewer, InfoCards, ProcessRail, Stage, surface, Table, title } from "./RtaCaseStudy";
+import { body, Bullets, Callout, chip, FlowViewer, InfoCards, ProcessRail, Stage, supporting, surface, Table, title } from "./RtaCaseStudy";
 
 const study = caseStudies[1];
 type RenderCount = (value: number, suffix?: "+" | "%") => ReactNode;
-const limeCard = "card-frame min-w-0 border-[var(--lime)]! bg-[var(--lime)] text-black";
+const limeCard = "card-frame min-w-0 border-[var(--lime)]! bg-[var(--lime)] p-(--study-card-padding) text-black";
 const limePill = "w-fit rounded-full bg-[var(--lime)] px-3 py-1 text-sm font-semibold text-black";
 
 export const docWriterStudy = {
@@ -38,21 +38,21 @@ const metrics = [
 
 export function DocWriterSummary({ count }: { count: RenderCount }) {
   return <>
-    <section aria-labelledby="docwriter-summary" className="mt-8">
-      <div className={`${surface} reveal border-[var(--card-hover-border)]! sm:p-6`}>
-        <p className="mb-2 text-sm font-semibold text-[var(--accent-text)]">{study.tags.join(" · ")}</p>
+    <section aria-labelledby="docwriter-summary" className="mt-(--study-summary-gap)">
+      <div className={`${surface} reveal border-[var(--card-hover-border)]!`}>
+        <p className="mb-(--study-tag-gap) text-sm font-semibold text-[var(--accent-text)]">{study.tags.join(" · ")}</p>
         <h2 id="docwriter-summary" className="text-2xl font-bold tracking-tight text-[var(--heading)]">30-second summary</h2>
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
+        <div className="mt-(--study-heading-content) grid gap-(--study-card-gap) md:grid-cols-3">
           {summary.map(([label, copy]) => <div key={label} className="border-t border-[var(--card-border)] pt-3">
-            <h3 className={title}>{label}</h3><p className={`mt-2 ${body}`}>{copy}</p>
+            <h3 className={title}>{label}</h3><p className={`mt-(--study-card-copy-gap) ${body}`}>{copy}</p>
           </div>)}
         </div>
       </div>
     </section>
-    <section aria-labelledby="docwriter-metrics" className="mt-[var(--section-group-gap)]">
-      <h2 id="docwriter-metrics" className="mb-4 text-2xl font-bold tracking-tight text-[var(--heading)]">Key numbers</h2>
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {metrics.map(([value, suffix, label, highlighted]) => <div key={label} data-spotlight={!highlighted || undefined} className={`${highlighted ? `${limeCard} p-4 sm:p-5` : surface} reveal flex flex-col`}>
+    <section aria-labelledby="docwriter-metrics" className="mt-(--study-metrics-gap)">
+      <h2 id="docwriter-metrics" className="mb-(--study-heading-content) text-2xl font-bold tracking-tight text-[var(--heading)]">Key numbers</h2>
+      <dl className="grid grid-cols-2 gap-(--study-metric-card-gap) lg:grid-cols-4">
+        {metrics.map(([value, suffix, label, highlighted]) => <div key={label} data-spotlight={!highlighted || undefined} className={`${highlighted ? limeCard : surface} reveal flex flex-col`}>
           <dt className={`order-2 text-sm font-semibold ${highlighted ? "text-black" : "text-[var(--heading)]"}`}>{label}</dt>
           <dd className={`mb-2 text-3xl font-bold tracking-tight sm:text-4xl ${highlighted ? "text-black" : "text-[var(--lime)]"}`}>{count(value, suffix)}</dd>
         </div>)}
@@ -140,27 +140,27 @@ const impactDrivers = [
 ];
 
 function Impact({ count }: { count: RenderCount }) {
-  return <section aria-labelledby="docwriter-impact" className="grid gap-5 border-t border-[var(--card-border)] pt-6">
+  return <section aria-labelledby="docwriter-impact" className="study-blocks grid gap-(--study-block-gap)">
     <div>
       <p className="kicker mb-2">Impact</p>
       <h2 id="docwriter-impact" className="text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">Faster to publish, with fewer surprises.</h2>
     </div>
-    <dl className="grid gap-3 sm:grid-cols-[3fr_2fr]">
-      <div className={`${limeCard} reveal flex flex-col justify-center p-5 sm:p-6`}>
+    <dl className="grid gap-(--study-card-gap) sm:grid-cols-[3fr_2fr]">
+      <div className={`${limeCard} reveal flex flex-col justify-center`}>
         <dt className="order-2 text-base font-semibold">reduction in document processing time</dt>
         <dd className="mb-2 text-5xl font-bold leading-none tracking-tight sm:text-6xl">{count(docWriterProcessingReduction, "%")}</dd>
       </div>
       <div data-spotlight className={`${surface} reveal flex flex-col justify-center`}>
-        <dt className={`order-2 ${body}`}>Changes are visible immediately in the preview</dt>
+        <dt className={`order-2 ${supporting}`}>Changes are visible immediately in the preview</dt>
         <dd className="mb-2 text-3xl font-bold tracking-tight text-[var(--heading)]">Instant</dd>
       </div>
     </dl>
-    <p className={body}><strong className="text-[var(--heading)]">How it was measured:</strong> Compared the time to produce a validated, publish-ready document in the legacy flow and in DocWriter, calculated across all lien waiver document types.</p>
-    <div className="mt-2 grid gap-3">
+    <p className={supporting}><strong className="text-[var(--heading)]">How it was measured:</strong> Compared the time to produce a validated, publish-ready document in the legacy flow and in DocWriter, calculated across all lien waiver document types.</p>
+    <div className="grid gap-(--study-subheading-gap)">
       <h3 className={title}>Before and after</h3>
       <article data-spotlight className={`${surface} reveal`}>
         <h4 className="w-fit rounded-full border border-rose-300/25 bg-rose-300/8 px-3 py-1 text-sm font-semibold text-rose-200">BEFORE · Legacy payment management</h4>
-        <p className={`mt-3 ${body}`}>Documents were generated through DocuSign, so values came from that platform. To check a single change, users had to repeat the entire process starting from the document inputs.</p>
+        <p className={`mt-(--study-tag-gap) ${body}`}>Documents were generated through DocuSign, so values came from that platform. To check a single change, users had to repeat the entire process starting from the document inputs.</p>
       </article>
       <div className="flex items-center justify-center gap-2">
         <span aria-hidden="true" className="text-lg text-[var(--muted)]">↓</span>
@@ -168,10 +168,10 @@ function Impact({ count }: { count: RenderCount }) {
       </div>
       <article data-spotlight className={`${surface} reveal`}>
         <h4 className={limePill}>AFTER · DocWriter</h4>
-        <p className={`mt-3 ${body}`}>Standard inputs are available from the start, with no DocuSign dependency. A PDF is generated directly, and changes appear instantly in the preview.</p>
+        <p className={`mt-(--study-tag-gap) ${body}`}>Standard inputs are available from the start, with no DocuSign dependency. A PDF is generated directly, and changes appear instantly in the preview.</p>
       </article>
     </div>
-    <div className="mt-2 grid gap-3">
+    <div className="grid gap-(--study-subheading-gap)">
       <h3 className={title}>Why the time dropped</h3>
       <Table headers={["Cause", "Effect"]} rows={impactDrivers} stackCards />
     </div>
@@ -179,10 +179,10 @@ function Impact({ count }: { count: RenderCount }) {
 }
 
 function CardList({ items, numbered = false }: { items: string[]; numbered?: boolean }) {
-  return <ul className="grid gap-3 sm:grid-cols-2">
-    {items.map((item, index) => <li key={item} data-spotlight className={`${surface} reveal flex gap-3 text-sm leading-relaxed`}>
+  return <ul className="grid gap-(--study-card-gap) sm:grid-cols-2">
+    {items.map((item, index) => <li key={item} data-spotlight className={`${surface} reveal flex gap-3`}>
       {numbered && <span aria-hidden="true" className="shrink-0 font-semibold tabular-nums text-[var(--accent-text)]">0{index + 1}</span>}
-      <span>{item}</span>
+      <span className={body}>{item}</span>
     </li>)}
   </ul>;
 }
@@ -190,14 +190,14 @@ function CardList({ items, numbered = false }: { items: string[]; numbered?: boo
 function Decisions() {
   const labels = ["Challenge", "Alternative considered", "Why rejected", "Final decision", "Expected benefit"];
   return <div>
-    <h3 className="mb-3 text-xl font-bold text-[var(--heading)]">Four key decisions</h3>
-    <ol className="grid gap-3">
+    <h3 className="mb-(--study-subheading-gap) text-xl font-bold text-[var(--heading)]">Four key decisions</h3>
+    <ol className="grid gap-(--study-decision-gap)">
       {decisions.map((decision, index) => <li key={decision.title} data-spotlight className={`${surface} reveal`}>
         <h4 className={title}><span aria-hidden="true" className="mr-2 tabular-nums text-[var(--accent-text)]">0{index + 1}</span>{decision.title}</h4>
-        <dl className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <dl className="mt-(--study-card-copy-gap) grid gap-(--study-decision-part-gap) sm:grid-cols-2 xl:grid-cols-5">
           {decision.fields.map((field, position) => <div key={labels[position]} className={`min-w-0 rounded-xl border p-3 ${position === 3 ? "border-[var(--card-hover-border)] bg-[var(--primary)]/12" : "border-[var(--card-border)] bg-[var(--page)]"}`}>
             <dt className={`text-sm font-semibold ${position === 3 ? "text-[var(--accent-text)]" : "text-[var(--heading)]"}`}>{labels[position]}</dt>
-            <dd className={`mt-1 ${position === 3 ? "text-sm leading-relaxed text-[var(--text)]" : body}`}>{field}</dd>
+            <dd className={`mt-(--study-card-copy-gap) ${body}`}>{field}</dd>
           </div>)}
         </dl>
       </li>)}
@@ -209,7 +209,7 @@ const stageProps = { steps, prefix: "docwriter" } as const;
 
 export function DocWriterProcess({ image, count }: { image: (index: number) => ReactNode; count: RenderCount }) {
   return <ProcessRail {...stageProps} blackActiveText>
-    <section aria-labelledby="docwriter-overview" data-ends-with-image="" className="grid gap-5">
+    <section aria-labelledby="docwriter-overview" data-ends-with-image="" className="study-blocks grid gap-(--study-block-gap)">
       <h2 id="docwriter-overview" className="text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">Overview</h2>
       <InfoCards reveal items={[
         ["The challenge", "Textura TPM supports construction payment workflows where invoices and lien waivers must be generated, reviewed and published accurately. In the legacy flow, documents were generated through DocuSign, so values came from that platform and every change meant repeating the process from the document inputs. Validating the generated output before publishing had become the bottleneck."],
@@ -227,7 +227,7 @@ export function DocWriterProcess({ image, count }: { image: (index: number) => R
       <div className={surface}>
         <h3 className={title}>Primary user goals</h3>
         <ul className="mt-3 flex flex-wrap gap-2">{goals.map((goal) => <li key={goal} className={chip}>{goal}</li>)}</ul>
-        <p className={`mt-4 ${body}`}>[Add research method and number of people spoken to.]</p>
+        <p className={`mt-(--study-paragraph-gap) ${supporting}`}>[Add research method and number of people spoken to.]</p>
       </div>
       <div className="grid gap-3">
         <h3 className={title}>Three research themes</h3>
@@ -237,9 +237,9 @@ export function DocWriterProcess({ image, count }: { image: (index: number) => R
     </Stage>
 
     <Stage {...stageProps} index={1}>
-      <div data-spotlight className={`${surface} reveal border-[var(--card-hover-border)]!`}>
+      <div data-spotlight className={`${surface} study-callout reveal border-[var(--card-hover-border)]! p-(--study-callout-padding)!`}>
         <h3 className="text-base font-semibold text-[var(--accent-text)]">Job to be done</h3>
-        <blockquote className="mt-2 max-w-[70ch] leading-relaxed text-[var(--heading)]">“When reviewing a generated document, I need a fast way to verify that all dynamic values and business rules are right, so I can publish confidently without more review cycles.”</blockquote>
+        <blockquote className="mt-(--study-subheading-gap) max-w-(--study-measure) leading-(--study-body-leading) text-[var(--heading)]">“When reviewing a generated document, I need a fast way to verify that all dynamic values and business rules are right, so I can publish confidently without more review cycles.”</blockquote>
       </div>
       <InfoCards reveal columns="grid-cols-1" items={[
         ["Problem statement", "General Contractors and Subcontractors need a faster and more centralized way to validate generated document outputs, because existing review workflows make publishing time-consuming and hard to do with confidence."],
@@ -257,7 +257,7 @@ export function DocWriterProcess({ image, count }: { image: (index: number) => R
 
     <Stage {...stageProps} index={2}>
       <div className="grid gap-3"><h3 className={title}>Design principles</h3><CardList items={principles} numbered /></div>
-      <div className="grid gap-10">{image(2)}{image(3)}</div>
+      <div className="study-image-group grid gap-(--study-image-before)">{image(2)}{image(3)}</div>
       <Decisions />
     </Stage>
 
@@ -266,12 +266,12 @@ export function DocWriterProcess({ image, count }: { image: (index: number) => R
     </Stage>
 
     <Stage {...stageProps} index={4} intro="Validated through stakeholder and design reviews.">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-(--study-card-gap) sm:grid-cols-2">
         {validation.map(([assumption, outcome]) => <article key={assumption} data-spotlight className={`${surface} reveal`}>
           <p className="text-sm font-semibold text-[var(--accent-text)]">Assumption</p>
-          <h3 className={`mt-1 ${title}`}>{assumption}</h3>
+          <h3 className={`mt-(--study-tag-gap) ${title}`}>{assumption}</h3>
           <dl className="mt-4 border-t border-[var(--card-border)] pt-3">
-            <dt className="text-sm font-semibold text-[var(--heading)]">Outcome</dt><dd className={`mt-1 ${body}`}>{outcome}</dd>
+            <dt className="text-sm font-semibold text-[var(--heading)]">Outcome</dt><dd className={`mt-(--study-card-copy-gap) ${body}`}>{outcome}</dd>
           </dl>
         </article>)}
       </div>
@@ -284,7 +284,7 @@ export function DocWriterProcess({ image, count }: { image: (index: number) => R
 
     <Impact count={count} />
 
-    <section aria-labelledby="docwriter-learning" className="grid gap-5 border-t border-[var(--card-border)] pt-6">
+    <section aria-labelledby="docwriter-learning" className="study-blocks grid gap-(--study-block-gap)">
       <h2 id="docwriter-learning" className="text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">Learning</h2>
       <InfoCards reveal columns="md:grid-cols-3" items={[
         ["Design around the actual job", "Users spent more time validating outputs than managing documents."],

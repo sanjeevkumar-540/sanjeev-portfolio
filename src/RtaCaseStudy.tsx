@@ -116,8 +116,9 @@ const impactValidation = [
   ["7/7", "accessibility criteria passed"],
 ] as const;
 
-export const surface = "card-frame min-w-0 bg-[var(--surface)] p-4 sm:p-5";
-export const body = "max-w-[70ch] text-sm leading-relaxed text-[var(--muted)]";
+export const surface = "card-frame min-w-0 bg-[var(--surface)] p-(--study-card-padding)";
+export const body = "study-prose";
+export const supporting = "study-muted";
 export const title = "text-base font-semibold text-[var(--heading)]";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]";
 export const chip = "rounded-full border border-[var(--card-border)] bg-[var(--page)] px-3 py-1 text-sm";
@@ -127,18 +128,18 @@ type RenderImage = (index: number) => ReactNode;
 type RenderCount = (value: number, suffix?: "%" | "/7") => ReactNode;
 
 export function InfoCards({ items, columns = "sm:grid-cols-2", reveal = false }: { items: readonly (readonly [string, ReactNode])[]; columns?: string; reveal?: boolean }) {
-  return <div className={`grid gap-3 ${columns}`}>
+  return <div className={`grid gap-(--study-card-gap) ${columns}`}>
     {items.map(([heading, copy]) => (
       <article key={heading} className={reveal ? `${surface} reveal` : surface} data-spotlight>
         <h3 className={title}>{heading}</h3>
-        <div className={`mt-2 ${body}`}>{copy}</div>
+        <div className={`mt-(--study-card-copy-gap) ${body}`}>{copy}</div>
       </article>
     ))}
   </div>;
 }
 
 export function Callout({ children }: { children: ReactNode }) {
-  return <p className={`rounded-2xl border border-[var(--card-hover-border)] bg-[var(--surface)] px-4 py-3 ${body}`}>{children}</p>;
+  return <p className={`study-callout rounded-2xl border border-[var(--card-hover-border)] bg-[var(--surface)] p-(--study-callout-padding) ${body}`}>{children}</p>;
 }
 
 export function Table({ headers, rows, stackCards = false }: { headers: string[]; rows: string[][]; stackCards?: boolean }) {
@@ -147,14 +148,14 @@ export function Table({ headers, rows, stackCards = false }: { headers: string[]
       <table role="table" className="block w-full table-fixed border-collapse text-left text-sm md:table">
         <thead role="rowgroup" className="sr-only md:not-sr-only md:table-header-group">
           <tr role="row" className="bg-[var(--page)]">
-            {headers.map((label) => <th key={label} scope="col" className="p-4 font-semibold">{label}</th>)}
+            {headers.map((label) => <th key={label} scope="col" className="px-(--study-cell-x) py-(--study-cell-y) font-semibold wrap-anywhere">{label}</th>)}
           </tr>
         </thead>
-        <tbody role="rowgroup" className={stackCards ? "grid gap-3 md:table-row-group md:divide-y md:divide-[var(--card-border)]" : "block divide-y divide-[var(--card-border)] md:table-row-group"}>
+        <tbody role="rowgroup" className={stackCards ? "grid gap-(--study-card-gap) md:table-row-group md:divide-y md:divide-[var(--card-border)]" : "block divide-y divide-[var(--card-border)] md:table-row-group"}>
           {rows.map((row) => (
-            <tr role="row" key={row[0]} className={`grid gap-2 p-4 md:table-row md:p-0 ${stackCards ? "max-md:rounded-[var(--card-radius)] max-md:border max-md:border-[var(--card-border)] max-md:bg-[var(--surface)]" : ""}`}>
+            <tr role="row" key={row[0]} className={`grid gap-(--study-card-copy-gap) px-(--study-cell-x) py-(--study-cell-y) md:table-row md:p-0 ${stackCards ? "max-md:rounded-[var(--card-radius)] max-md:border max-md:border-[var(--card-border)] max-md:bg-[var(--surface)]" : ""}`}>
               {row.map((value, index) => (
-                <td role="cell" key={headers[index]} className={`block align-top leading-relaxed md:table-cell md:p-4 ${index === 0 ? "font-semibold text-[var(--heading)]" : "text-[var(--muted)]"}`}>
+                <td role="cell" key={headers[index]} className={`block align-top leading-(--study-muted-leading) wrap-anywhere md:table-cell md:px-(--study-cell-x) md:py-(--study-cell-y) ${index === 0 ? "font-semibold text-[var(--heading)]" : "text-(length:--study-muted-size) text-[var(--muted)]"}`}>
                   <span aria-hidden="true" className="block font-semibold text-[var(--accent-text)] md:hidden">{headers[index]}</span>{value}
                 </td>
               ))}
@@ -167,7 +168,7 @@ export function Table({ headers, rows, stackCards = false }: { headers: string[]
 }
 
 export function Bullets({ items }: { items: string[] }) {
-  return <ul className="list-disc space-y-1 pl-5">{items.map((item) => <li key={item}>{item}</li>)}</ul>;
+  return <ul className="study-bullets list-disc space-y-(--study-list-item-gap) pl-5">{items.map((item) => <li key={item}>{item}</li>)}</ul>;
 }
 
 export function RtaSummary({ count }: { count: RenderCount }) {
@@ -185,11 +186,11 @@ export function RtaSummary({ count }: { count: RenderCount }) {
   ] as const;
 
   return <>
-    <section aria-labelledby="rta-summary" className={`${surface} mt-8 border-[var(--card-hover-border)]! sm:p-6`}>
-      <p className="mb-2 text-sm font-semibold text-[var(--accent-text)]">{rtaStudy.tags}</p>
+    <section aria-labelledby="rta-summary" className={`${surface} mt-(--study-summary-gap) border-[var(--card-hover-border)]!`}>
+      <p className="mb-(--study-tag-gap) text-sm font-semibold text-[var(--accent-text)]">{rtaStudy.tags}</p>
       <h2 id="rta-summary" className="text-2xl font-bold tracking-tight text-[var(--heading)]">30-second summary</h2>
-      <p className={`mt-2 ${body}`}>{rtaStudy.description}</p>
-      <div className="mt-5 grid gap-4 md:grid-cols-3">
+      <p className={`mt-(--study-heading-intro) ${body}`}>{rtaStudy.description}</p>
+      <div className="mt-(--study-heading-content) grid gap-(--study-card-gap) md:grid-cols-3">
         {[
           ["The problem", "Users could pay fines online, but struggled to find fines, verify violations, understand amounts and trust the outcome."],
           ["What I did", "Led research, defined 5 problem areas, designed a guided 3-step flow with flexible search, evidence view, selectable fines and a transparent fee breakdown, and validated it with 6 participants."],
@@ -197,27 +198,27 @@ export function RtaSummary({ count }: { count: RenderCount }) {
         ].map(([heading, copy]) => (
           <div key={heading} className="border-t border-[var(--card-border)] pt-3">
             <h3 className={title}>{heading}</h3>
-            <p className={`mt-2 ${body}`}>{copy}</p>
+            <p className={`mt-(--study-card-copy-gap) ${body}`}>{copy}</p>
           </div>
         ))}
       </div>
     </section>
-    <section aria-labelledby="rta-metrics" className="mt-[var(--section-group-gap)]">
-      <h2 id="rta-metrics" className="mb-4 text-2xl font-bold tracking-tight text-[var(--heading)]">Key numbers</h2>
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <section aria-labelledby="rta-metrics" className="mt-(--study-metrics-gap)">
+      <h2 id="rta-metrics" className="mb-(--study-heading-content) text-2xl font-bold tracking-tight text-[var(--heading)]">Key numbers</h2>
+      <dl className="grid grid-cols-2 gap-(--study-metric-card-gap) lg:grid-cols-4">
         {metrics.map(({ value, suffix, label, detail, highlighted }) => (
           <div key={label} className="reveal min-w-0">
             <div className={`${surface} flex h-full flex-col ${highlighted ? "border-[var(--lime)]/45!" : ""}`} data-spotlight>
               <dt className="order-2 text-sm font-semibold text-[var(--heading)]">{label}</dt>
               <dd className="mb-2 text-3xl font-bold tracking-tight text-[var(--lime)] sm:text-4xl">{count(value, suffix)}</dd>
-              {detail && <dd className={`order-3 mt-1 ${body}`}>{detail}</dd>}
+              {detail && <dd className={`order-3 mt-(--study-card-copy-gap) ${supporting}`}>{detail}</dd>}
             </div>
           </div>
         ))}
       </dl>
-      <h3 className={`mt-5 mb-2 ${title}`}>Survey findings</h3>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-[var(--card-border)] py-4 lg:grid-cols-4">
-        {survey.map(([value, label]) => <li key={value} className={body}><strong className="mr-1 text-[var(--heading)]">{value}%</strong> {label}</li>)}
+      <h3 className={`mt-(--study-after-metrics) mb-(--study-subheading-gap) ${title}`}>Survey findings</h3>
+      <ul className="grid grid-cols-2 gap-(--study-card-gap) border-y border-[var(--card-border)] py-4 lg:grid-cols-4">
+        {survey.map(([value, label]) => <li key={value} className={supporting}><strong className="mr-1 text-[var(--heading)]">{value}%</strong> {label}</li>)}
       </ul>
     </section>
   </>;
@@ -227,16 +228,16 @@ function ResearchAccordion() {
   const [expanded, setExpanded] = useState(false);
   return (
     <div className="card-frame bg-[var(--surface)]">
-      <button type="button" aria-expanded={expanded} aria-controls="rta-research" onClick={() => setExpanded(!expanded)} className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 rounded-[var(--card-radius)] px-4 py-3 text-left ${title} ${focus}`}>
+      <button type="button" aria-expanded={expanded} aria-controls="rta-research" onClick={() => setExpanded(!expanded)} className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 rounded-[var(--card-radius)] p-(--study-card-padding) text-left ${title} ${focus}`}>
         See the full research <span aria-hidden="true" className="text-xl text-[var(--accent-text)]">{expanded ? "−" : "+"}</span>
       </button>
       <div id="rta-research" inert={!expanded} aria-hidden={!expanded} className={`grid motion-safe:transition-[grid-template-rows] motion-safe:duration-300 ${expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
         <div className="min-h-0 overflow-hidden">
-          <dl className="grid gap-4 px-4 pt-2 pb-5 sm:grid-cols-2">
-            <div><dt className={title}>User interview Q&amp;A</dt><dd className={body}>What helps users trust a fine? Violation details and photo evidence. What confirms payment? An immediate receipt.</dd></div>
-            <div><dt className={title}>Stakeholder interviews</dt><dd className={body}>[Add stakeholder interview notes and operational constraints.]</dd></div>
-            <div><dt className={title}>Empathy map</dt><dd className={body}>Users seek certainty before paying and proof afterward. Anxiety builds when the violation or payable total is unclear.</dd></div>
-            <div><dt className={title}>Affinity mapping</dt><dd className={body}>Fine Retrieval, Verification and Trust, Payment Control, Transparency, Post-Payment Confidence.</dd></div>
+          <dl className="grid gap-(--study-card-gap) px-(--study-card-padding) pb-(--study-card-padding) sm:grid-cols-2">
+            <div><dt className={`study-card-heading ${title}`}>User interview Q&amp;A</dt><dd className={body}>What helps users trust a fine? Violation details and photo evidence. What confirms payment? An immediate receipt.</dd></div>
+            <div><dt className={`study-card-heading ${title}`}>Stakeholder interviews</dt><dd className={body}>[Add stakeholder interview notes and operational constraints.]</dd></div>
+            <div><dt className={`study-card-heading ${title}`}>Empathy map</dt><dd className={body}>Users seek certainty before paying and proof afterward. Anxiety builds when the violation or payable total is unclear.</dd></div>
+            <div><dt className={`study-card-heading ${title}`}>Affinity mapping</dt><dd className={body}>Fine Retrieval, Verification and Trust, Payment Control, Transparency, Post-Payment Confidence.</dd></div>
           </dl>
         </div>
       </div>
@@ -283,8 +284,8 @@ export function FlowViewer({ image, steps = flow, prefix = "rta", label = "Final
         ))}
       </div>
       {steps.map(([label, copy], index) => (
-        <div key={label} id={`${prefix}-panel-${index}`} role="tabpanel" aria-labelledby={`${prefix}-tab-${index}`} hidden={index !== active} className={index === active ? `mt-5 grid gap-4${stacked ? "" : " lg:grid-cols-[2fr_3fr] lg:items-center"}` : "hidden"}>
-          <div><h3 className={title}>{label}</h3><p className={`mt-2 ${body}`}>{copy}</p></div>
+        <div key={label} id={`${prefix}-panel-${index}`} role="tabpanel" aria-labelledby={`${prefix}-tab-${index}`} hidden={index !== active} className={index === active ? `mt-(--study-heading-content) grid gap-x-(--study-card-gap) gap-y-(--study-image-before)${stacked ? "" : " lg:grid-cols-[2fr_3fr] lg:items-center"}` : "hidden"}>
+          <div><h3 className={title}>{label}</h3><p className={`mt-(--study-subheading-gap) ${body}`}>{copy}</p></div>
           {image(index + imageOffset)}
         </div>
       ))}
@@ -297,27 +298,27 @@ type ProcessStages = readonly (readonly [string, string])[];
 export function Stage({ index, intro, endsWithImage, children, steps = stages, prefix = "rta" }: { index: number; intro?: string; endsWithImage?: boolean; children: ReactNode; steps?: ProcessStages; prefix?: string }) {
   const [id, name] = steps[index];
   return (
-    <section id={`${prefix}-${id}`} aria-labelledby={`${prefix}-${id}-title`} data-ends-with-image={endsWithImage ? "" : undefined} className="scroll-mt-20 border-t border-[var(--card-border)] pt-6 lg:scroll-mt-4">
+    <section id={`${prefix}-${id}`} aria-labelledby={`${prefix}-${id}-title`} data-ends-with-image={endsWithImage ? "" : undefined} className="scroll-mt-20 lg:scroll-mt-4">
       <p className="kicker">Stage 0{index + 1}</p>
       <h2 id={`${prefix}-${id}-title`} tabIndex={-1} className="mt-2 text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">{name}</h2>
-      {intro && <p className={`mt-3 ${body}`}>{intro}</p>}
-      <div className="mt-5 grid gap-5">{children}</div>
+      {intro && <p className={`mt-(--study-heading-intro) ${body}`}>{intro}</p>}
+      <div className={`study-blocks grid gap-(--study-block-gap) ${intro ? "mt-(--study-intro-gap)" : "mt-(--study-heading-content)"}`}>{children}</div>
     </section>
   );
 }
 
 function Impact({ count }: { count: RenderCount }) {
   return (
-    <section aria-labelledby="rta-impact" className="grid gap-5 border-t border-[var(--card-border)] pt-6">
+    <section aria-labelledby="rta-impact" className="study-blocks grid gap-(--study-block-gap)">
       <header>
         <p className="kicker">Impact</p>
         <h2 id="rta-impact" className="mt-2 text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">Less hesitation, fewer drop-offs.</h2>
       </header>
       <div className="reveal">
-        <div className={`${surface} border-[var(--lime)]/45! p-5 sm:p-7`} data-spotlight>
+        <div className={`${surface} border-[var(--lime)]/45!`} data-spotlight>
           <p className="text-5xl leading-none font-bold tracking-tight text-[var(--lime)] sm:text-6xl">{count(rtaDropOffReduction, "%")}</p>
           <p className="mt-3 text-xl font-semibold text-[var(--heading)]">reduction in checkout drop-off</p>
-          <p className={`mt-4 border-t border-[var(--card-border)] pt-3 ${body}`}><strong className="font-semibold">How it was measured:</strong> {impactMeasurement}</p>
+          <p className={`mt-(--study-paragraph-gap) border-t border-[var(--card-border)] pt-3 ${supporting}`}><strong className="font-semibold">How it was measured:</strong> {impactMeasurement}</p>
         </div>
       </div>
       <div>
@@ -326,18 +327,18 @@ function Impact({ count }: { count: RenderCount }) {
       </div>
       <div>
         <h3 className={`mb-3 ${title}`}>Validated before launch</h3>
-        <ul className="grid gap-3 md:grid-cols-3">
+        <ul className="grid gap-(--study-card-gap) md:grid-cols-3">
           {impactValidation.map(([value, label]) => (
             <li key={value} className={`${surface} reveal`}>
               <strong className="text-2xl font-bold text-[var(--heading)]">{value}</strong>
-              <p className={`mt-1 ${body}`}>{label}</p>
+              <p className={`mt-(--study-card-copy-gap) ${supporting}`}>{label}</p>
             </li>
           ))}
         </ul>
       </div>
-      <figure className={`${surface} border-s-2!`}>
-        <blockquote className="max-w-[70ch] text-base leading-relaxed text-[var(--heading)]">“The redesign didn't just improve the interface — it streamlined the fine payment journey, making payments faster, clearer, and easier for users.”</blockquote>
-        <figcaption className={`mt-2 ${body}`}>Beta user feedback</figcaption>
+      <figure className={`${surface} study-callout border-s-2! p-(--study-callout-padding)!`}>
+        <blockquote className="max-w-(--study-measure) text-base leading-(--study-body-leading) text-[var(--heading)]">“The redesign didn't just improve the interface — it streamlined the fine payment journey, making payments faster, clearer, and easier for users.”</blockquote>
+        <figcaption className={`mt-(--study-caption-gap) ${supporting}`}>Beta user feedback</figcaption>
       </figure>
     </section>
   );
@@ -387,7 +388,7 @@ export function ProcessRail({ steps = stages, prefix = "rta", blackActiveText = 
   }, [active]);
 
   return (
-    <div className="mt-[var(--section-group-gap)] grid min-w-0 items-start gap-6 lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-8">
+    <div className={`study-process grid min-w-0 items-start gap-6 lg:grid-cols-[var(--study-rail-width)_minmax(0,1fr)] lg:gap-(--study-rail-gap) ${prefix === "rta" ? "mt-(--study-block-gap)" : "mt-(--study-after-metrics)"}`}>
       <nav ref={rail} aria-label="Case study process" className="card-frame sticky top-[var(--nav-offset,98px)] z-20 flex min-w-0 gap-1 overflow-x-auto bg-[var(--surface)] p-2 lg:flex-col lg:overflow-visible">
         <p className="hidden px-3 pt-2 pb-1 text-sm font-semibold text-[var(--muted)] lg:block">Process</p>
         {steps.map(([id, label], index) => (
@@ -407,7 +408,7 @@ export function ProcessRail({ steps = stages, prefix = "rta", blackActiveText = 
           ><span className="tabular-nums">0{index + 1}</span>{label}</button>
         ))}
       </nav>
-      <div className="grid min-w-0 [&>*+*]:mt-[var(--section-header-gap)] [&>[data-ends-with-image]+*]:mt-10">
+      <div className="study-stages grid min-w-0">
         {children}
       </div>
     </div>
@@ -417,7 +418,7 @@ export function ProcessRail({ steps = stages, prefix = "rta", blackActiveText = 
 export function RtaProcess({ image, count }: { image: RenderImage; count: RenderCount }) {
   return (
     <ProcessRail>
-        <section aria-labelledby="rta-overview" data-ends-with-image="" className="grid gap-5">
+        <section aria-labelledby="rta-overview" data-ends-with-image="" className="study-blocks grid gap-(--study-block-gap)">
           <h2 id="rta-overview" className="text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">Overview</h2>
           <InfoCards items={[
             ["The challenge", "While the existing service supported online fine payments, users struggled to locate fines, review violation details, understand payable amounts and confirm that payment succeeded. The challenge was a more transparent, confidence-driven experience without adding process complexity."],
@@ -440,7 +441,7 @@ export function RtaProcess({ image, count }: { image: RenderImage; count: Render
           <Callout><strong className="text-[var(--heading)]">Strategic outcome:</strong> transparency is the most critical factor for user trust.</Callout>
         </Stage>
         <Stage index={1}>
-          <div className="mb-5">{image(1)}</div>
+          {image(1)}
           <Callout>Anxiety peaks during fine verification, so I strengthened the Verify Fines phase with photographic evidence.</Callout>
           <ol className={`${surface} divide-y divide-[var(--card-border)]`}>
             {questions.map(([heading, question, outcome], index) => (
@@ -459,24 +460,24 @@ export function RtaProcess({ image, count }: { image: RenderImage; count: Render
         <Stage index={2} endsWithImage>
           <div>
             <h3 className={title}>Decisions I made</h3>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-(--study-subheading-gap) grid gap-(--study-decision-gap) sm:grid-cols-2 xl:grid-cols-3">
               {decisions.map(([heading, options, chosen]) => (
                 <article key={heading} className={surface} data-spotlight>
                   <h4 className={title}>{heading}</h4>
-                  <p className={`mt-2 ${body}`}>{options}</p>
-                  <p className="mt-2 text-sm font-semibold text-[var(--accent-text)]">Chosen: {chosen}</p>
+                  <p className={`mt-(--study-card-copy-gap) ${body}`}>{options}</p>
+                  <p className="mt-(--study-decision-part-gap) text-sm font-semibold text-[var(--accent-text)]">Chosen: {chosen}</p>
                 </article>
               ))}
             </div>
             <p className={`mt-3 ${body}`}>Facilitated with the product owner, business analyst and customer support.</p>
           </div>
-          <div className="grid gap-10">{image(2)}{image(3)}</div>
+          <div className="study-image-group grid gap-(--study-image-before)">{image(2)}{image(3)}</div>
         </Stage>
         <Stage index={3} endsWithImage>
           <div className="mb-1 sm:mb-0"><FlowViewer image={image} /></div>
           <div>
             <h3 className={`mb-3 ${title}`}>Wireframe to final UI</h3>
-            <div className="grid gap-10">{image(9)}{image(10)}</div>
+            <div className="mt-(--study-image-before) grid gap-(--study-image-before)">{image(9)}{image(10)}</div>
           </div>
         </Stage>
         <Stage index={4}>
@@ -501,11 +502,11 @@ export function RtaProcess({ image, count }: { image: RenderImage; count: Render
           <Callout>Participants completed the payment journey independently, and the design was ready for developer handoff with only minor refinements.</Callout>
         </Stage>
         <Impact count={count} />
-        <section aria-labelledby="rta-outcome" className="grid gap-5 border-t border-[var(--card-border)] pt-6">
+        <section aria-labelledby="rta-outcome" className="study-blocks grid gap-(--study-block-gap)">
           <h2 id="rta-outcome" className="text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">Outcome and reflection</h2>
           <div className={surface} data-spotlight>
             <h3 className={title}>Result</h3>
-            <p className={`mt-2 ${body}`}><strong className="text-[var(--heading)]">{rtaDropOffReduction}% reduction in checkout drop-off</strong></p>
+            <p className={`mt-(--study-card-copy-gap) ${body}`}><strong className="text-[var(--heading)]">{rtaDropOffReduction}% reduction in checkout drop-off</strong></p>
           </div>
           <InfoCards items={[
             ["What worked", "[Add the decisions that had the strongest impact.]"],
