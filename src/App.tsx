@@ -948,24 +948,28 @@ function FeaturedStudies({ open }: { open: OpenStudy }) {
   return (
     <div className="mt-[var(--section-group-gap)] [&_.kicker]:text-xs">
       <SectionTitle kicker="Featured case studies" title="Selected work, in depth." />
-      <div className="grid gap-5 min-[681px]:grid-cols-2">
-        {caseStudies.map((study) => (
-          <div key={study.id} className="reveal min-w-0">
-            <a href={`#${study.id}`} onClick={(event) => open(event, study)} data-spotlight className={`card-frame group flex h-full min-h-[420px] flex-col bg-[var(--surface)] shadow-[var(--surface-shadow)] transition-[translate,border-color]! duration-300! before:z-1! motion-safe:hover:-translate-y-1 ${caseFocus}`}>
-              <div className="relative min-h-48 flex-1 overflow-hidden rounded-t-[calc(var(--card-radius)-1px)] bg-[var(--page)]">
-                <div className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"><StudyImage slot={study.images[0]} mode="cover" /></div>
+      <div className="grid auto-rows-fr gap-5 min-[681px]:grid-cols-2">
+        {caseStudies.map((study) => {
+          const isRta = study.id === "case-study-1";
+          const cover = isRta ? rtaImages[0] : study.images[0];
+          return <div key={study.id} className="reveal min-w-0">
+            <a href={`#${study.id}`} onClick={(event) => open(event, study)} data-spotlight className={`card-frame group flex h-full min-h-[420px] flex-col bg-[var(--surface)] shadow-[var(--surface-shadow)] motion-safe:transition-[translate,border-color]! motion-safe:duration-300! before:z-1! motion-safe:hover:-translate-y-[4px] ${caseFocus}`}>
+              <div aria-hidden="true" className="relative aspect-video min-h-48 shrink-0 overflow-hidden rounded-t-[calc(var(--card-radius)-1px)] bg-[var(--page)]">
+                <div className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"><StudyImage slot={cover} mode="cover" /></div>
                 <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[var(--primary)]/10" />
               </div>
-              <div className="grid gap-3 p-5 sm:p-6">
-                <p className="text-sm font-medium text-[var(--accent-text)]">{study.tags.join(" · ")}</p>
-                <h3 className="text-xl font-bold text-[var(--heading)]">{study.title}</h3>
-                <p className="max-w-[70ch] text-sm text-[var(--muted)]">{study.description}</p>
-                <span className={`w-fit rounded-full bg-[var(--lime)] px-3 py-1 text-xs font-semibold ${study.id === "case-study-2" ? "text-black" : "text-[var(--ink)]"}`}>{study.result}</span>
-                <span className="flex items-center gap-2 text-sm font-semibold text-[var(--accent-text)]">View case study <span className="motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:translate-x-1"><Icon name="arrow" size={18} /></span></span>
+              <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">
+                <p className="text-sm font-medium text-[var(--accent-text)]">{isRta ? rtaStudy.tags : study.tags.join(" · ")}</p>
+                <h3 className="line-clamp-2 text-xl font-bold text-[var(--heading)]">{isRta ? rtaStudy.title : study.title}</h3>
+                <p className="line-clamp-2 max-w-[70ch] text-sm text-[var(--muted)]">{isRta ? rtaStudy.description : study.description}</p>
+                <div className="mt-auto flex flex-col items-start gap-3">
+                  <span className="rounded-full bg-[var(--lime)] px-3 py-1 text-xs font-semibold text-black">{study.result}</span>
+                  <span className="flex items-center gap-2 text-sm font-semibold text-[var(--accent-text)]">View case study <span aria-hidden="true" className="motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:translate-x-1"><Icon name="arrow" size={18} /></span></span>
+                </div>
               </div>
             </a>
-          </div>
-        ))}
+          </div>;
+        })}
       </div>
     </div>
   );
