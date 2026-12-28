@@ -264,6 +264,7 @@ export function FlowViewer({ image, steps = flow, prefix = "rta", label = "Final
             type="button"
             id={`${prefix}-tab-${index}`}
             role="tab"
+            data-interaction-sound="click"
             aria-selected={index === active}
             aria-controls={`${prefix}-panel-${index}`}
             tabIndex={index === active ? 0 : -1}
@@ -395,6 +396,7 @@ export function ProcessRail({ steps = stages, prefix = "rta", blackActiveText = 
             key={id}
             type="button"
             aria-current={active === index ? "step" : undefined}
+            data-interaction-sound="click"
             aria-controls={`${prefix}-${id}`}
             className={`flex min-h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3 text-left text-sm font-semibold motion-safe:transition-colors motion-safe:duration-200 lg:rounded-xl ${focus} ${active === index ? `bg-[var(--lime)] font-semibold! ${blackActiveText ? "text-black!" : "text-[var(--page)]!"}` : "text-[var(--muted)] hover:bg-white/6 hover:text-[var(--heading)]!"}`}
             onClick={() => {

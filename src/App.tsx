@@ -7,6 +7,7 @@ import type { CaseStudy, CaseStudyImage } from "./caseStudies";
 import { RtaProcess, RtaSummary, chip, rtaImages, rtaStudy } from "./RtaCaseStudy";
 import { DocWriterProcess, DocWriterSummary, docWriterResponsibilities, docWriterStudy } from "./DocWriterCaseStudy";
 import { assetPath } from './utils/assetPath';
+import { useInteractionSound } from "./useInteractionSound";
 
 type IconName =
   | "arrow"
@@ -64,6 +65,22 @@ function Icon({ name, size = 20, shapeStroke }: { name: IconName; size?: number;
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {paths[name]}
     </svg>
+  );
+}
+
+function SoundToggle() {
+  const { enabled, toggle } = useInteractionSound();
+  return (
+    <button type="button" aria-label="Interaction sounds" aria-pressed={enabled} title={enabled ? "Sound on" : "Sound off"} onClick={toggle} className="relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-current bg-transparent before:absolute before:-inset-[5px] before:rounded-full focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--accent-text)]">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {enabled ? <>
+          <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+          <path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" />
+        </> : <>
+          <path d="M11 11v8l-5-4H3V9h3m2-2 3-2v1M3 3l18 18" />
+        </>}
+      </svg>
+    </button>
   );
 }
 
@@ -953,7 +970,7 @@ function FeaturedStudies({ open }: { open: OpenStudy }) {
           const isRta = study.id === "case-study-1";
           const cover = isRta ? rtaImages[0] : study.images[0];
           return <div key={study.id} className="reveal min-w-0">
-            <a href={`#${study.id}`} onClick={(event) => open(event, study)} data-spotlight className={`card-frame group flex h-full min-h-[420px] flex-col bg-[var(--surface)] shadow-[var(--surface-shadow)] motion-safe:transition-[translate,border-color]! motion-safe:duration-300! before:z-1! motion-safe:hover:-translate-y-[4px] ${caseFocus}`}>
+            <a href={`#${study.id}`} onClick={(event) => open(event, study)} data-spotlight data-interaction-sound="whoosh" className={`card-frame group flex h-full min-h-[420px] flex-col bg-[var(--surface)] shadow-[var(--surface-shadow)] motion-safe:transition-[translate,border-color]! motion-safe:duration-300! before:z-1! motion-safe:hover:-translate-y-[4px] ${caseFocus}`}>
               <div aria-hidden="true" className="relative aspect-video min-h-48 shrink-0 overflow-hidden rounded-t-[calc(var(--card-radius)-1px)] bg-[var(--page)]">
                 <div className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"><StudyImage slot={cover} mode="cover" /></div>
                 <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[var(--primary)]/10" />
@@ -1056,6 +1073,7 @@ function StudyLightbox({ images, index, setIndex, close, adaptive = false }: { i
   return (
     <dialog
       ref={dialog}
+      data-interaction-sound="close"
       aria-labelledby="study-image-viewer"
       className={`card-frame m-auto bg-[var(--surface)] p-4 text-[var(--text)] backdrop:bg-black/85 sm:p-6 ${adaptive ? "h-[90dvh] max-h-[90dvh] w-[90vw] max-w-[90vw] overflow-auto open:flex open:flex-col" : "max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-6xl overflow-auto"}`}
       onCancel={(event) => { event.preventDefault(); close(); }}
@@ -1069,7 +1087,7 @@ function StudyLightbox({ images, index, setIndex, close, adaptive = false }: { i
     >
       <div className="flex shrink-0 items-center justify-between gap-3 pb-3">
         <p id="study-image-viewer" className="text-sm font-semibold">Case study images</p>
-        <button ref={closeButton} type="button" className={`icon-button ${caseFocus}`} aria-label="Close image viewer" onClick={close}><Icon name="x" /></button>
+        <button ref={closeButton} type="button" className={`icon-button ${caseFocus}`} aria-label="Close image viewer" data-interaction-sound="close" onClick={close}><Icon name="x" /></button>
       </div>
       <div
         className={`relative w-full touch-pan-y overflow-hidden rounded-2xl bg-[var(--page)] ${adaptive ? "min-h-24 flex-1" : "aspect-video max-h-[62dvh]"}`}
@@ -1112,7 +1130,7 @@ function CaseStudyPage({ study, open, back }: { study: CaseStudy; open: OpenStud
     const maxHeight = !isRta || isTallScreen ? 720 : isDiagram ? 820 : undefined;
     return (
       <figure id={isRta ? undefined : slot.id} className="reveal min-w-0">
-        <button type="button" onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); setSelected(index); }} data-spotlight aria-label={`Open image: ${slot.alt}`} className={`card-frame group relative block w-full cursor-pointer overflow-hidden rounded-2xl! bg-[var(--surface)] before:z-1! ${isRta ? "p-3 min-[681px]:p-6" : "p-6"} ${caseFocus}`}>
+        <button type="button" onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); setSelected(index); }} data-spotlight data-interaction-sound="whoosh" aria-label={`Open image: ${slot.alt}`} className={`card-frame group relative block w-full cursor-pointer overflow-hidden rounded-2xl! bg-[var(--surface)] before:z-1! ${isRta ? "p-3 min-[681px]:p-6" : "p-6"} ${caseFocus}`}>
           <StudyImage
             slot={slot}
             sizing="mx-auto h-auto w-full max-w-[min(100%,var(--rta-image-width,100%))] object-contain"
@@ -1132,7 +1150,7 @@ function CaseStudyPage({ study, open, back }: { study: CaseStudy; open: OpenStud
   return (
     <main data-case-study={study.id} ref={root} className="section pt-[max(var(--section-space),calc(var(--nav-offset,98px)+32px))]! [&_.kicker]:text-xs">
       <section aria-labelledby="case-study-title">
-        <a href="#work" onClick={back} className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold text-[var(--accent-text)] ${caseFocus}`}><span aria-hidden="true" className="rotate-180"><Icon name="arrow" size={18} /></span>Back to Work</a>
+        <a href="#work" onClick={back} data-interaction-sound="close" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold text-[var(--accent-text)] ${caseFocus}`}><span aria-hidden="true" className="rotate-180"><Icon name="arrow" size={18} /></span>Back to Work</a>
         <header className="section-heading mt-8">
           <p className="kicker">Case study</p>
           <div className="min-w-0 wrap-anywhere">
@@ -1155,11 +1173,11 @@ function CaseStudyPage({ study, open, back }: { study: CaseStudy; open: OpenStud
         <DocWriterProcess image={renderImage} count={(value, suffix) => <CountUp value={value} suffix={suffix} />} />
       </>}
       <nav className="mt-[var(--section-space)]" aria-label="Case study navigation">
-        <a href={`#${next.id}`} onClick={(event) => open(event, next)} data-spotlight className={`card-frame group flex min-h-24 flex-wrap items-center justify-between gap-4 bg-[var(--surface)] p-5 sm:p-6 ${caseFocus}`}>
+        <a href={`#${next.id}`} onClick={(event) => open(event, next)} data-spotlight data-interaction-sound="whoosh" className={`card-frame group flex min-h-24 flex-wrap items-center justify-between gap-4 bg-[var(--surface)] p-5 sm:p-6 ${caseFocus}`}>
           <div><p className="text-sm font-semibold text-[var(--accent-text)]">Next case study</p><p className="mt-2 text-xl font-bold text-[var(--heading)]">{isRta ? next.title : rtaStudy.title}</p></div>
           <span className="text-[var(--accent-text)] motion-safe:transition-transform motion-safe:group-hover:translate-x-1"><Icon name="arrow" /></span>
         </a>
-        <a href="#work" onClick={back} className={`mt-4 inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-[var(--accent-text)] ${caseFocus}`}>Back to Work</a>
+        <a href="#work" onClick={back} data-interaction-sound="close" className={`mt-4 inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-[var(--accent-text)] ${caseFocus}`}>Back to Work</a>
       </nav>
       {selected !== null && <StudyLightbox adaptive images={images} index={selected} setIndex={setSelected} close={() => setSelected(null)} />}
     </main>
@@ -1253,23 +1271,26 @@ export default function App() {
       <PointerDetails />
       <div className="site-content relative z-1">
       <header className="navbar" ref={navbar}>
-        <a className="brand" href="#home" onClick={(event) => routeNav(event, "home")} aria-label="Sanjeev Kumar — Home" aria-current={navSection === "home" ? "location" : undefined}>
+        <a className="brand" href="#home" onClick={(event) => routeNav(event, "home")} data-interaction-sound="click" aria-label="Sanjeev Kumar — Home" aria-current={navSection === "home" ? "location" : undefined}>
           <span className="brand-mark">SK</span>
           <span>Sanjeev Kumar</span>
         </a>
         <nav className="desktop-nav" aria-label="Main navigation">
           {navItems.map(([id, label]) => (
-            <a key={id} href={`#${id}`} onClick={(event) => routeNav(event, id)} className={navSection === id ? "active" : ""} aria-current={navSection === id ? "location" : undefined}>
+            <a key={id} href={`#${id}`} onClick={(event) => routeNav(event, id)} data-interaction-sound="click" className={navSection === id ? "active" : ""} aria-current={navSection === id ? "location" : undefined}>
               {label}
             </a>
           ))}
         </nav>
-        <a className="button button-small button-outline desktop-resume" data-enhance-button="down" href="/sanjeev-ux-resume.docx" download>
-          Resume <Icon name="download" size={16} />
-        </a>
-        <button className="menu-button" onClick={() => setMenuOpen(true)} aria-label="Open menu">
-          <Icon name="menu" />
-        </button>
+        <div className="flex shrink-0 items-center gap-2 max-[900px]:ml-auto max-[680px]:gap-0">
+          <SoundToggle />
+          <a className="button button-small button-outline desktop-resume" data-enhance-button="down" data-interaction-sound="click" href="/sanjeev-ux-resume.docx" download>
+            Resume <Icon name="download" size={16} />
+          </a>
+          <button className="menu-button min-[681px]:ml-4" onClick={() => setMenuOpen(true)} aria-label="Open menu">
+            <Icon name="menu" />
+          </button>
+        </div>
       </header>
 
       {menuOpen && (
@@ -1280,7 +1301,7 @@ export default function App() {
           </div>
           <nav>
             {navItems.map(([id, label], index) => (
-              <a key={id} href={`#${id}`} aria-current={navSection === id ? "location" : undefined} onClick={(event) => {
+              <a key={id} href={`#${id}`} data-interaction-sound="click" aria-current={navSection === id ? "location" : undefined} onClick={(event) => {
                 if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 event.preventDefault();
                 mobileDestination.current = id;
@@ -1288,7 +1309,7 @@ export default function App() {
               }}><span>0{index + 1}</span>{label}</a>
             ))}
           </nav>
-          <a className="button button-primary" data-enhance-button="down" href="/sanjeev-ux-resume.docx" download>Download resume <Icon name="download" /></a>
+          <a className="button button-primary" data-enhance-button="down" data-interaction-sound="click" href="/sanjeev-ux-resume.docx" download>Download resume <Icon name="download" /></a>
         </div>
       )}
 
@@ -1315,8 +1336,8 @@ export default function App() {
               ))}
             </div>
             <div className="hero-actions reveal @container mt-8! flex-row! flex-wrap items-center! gap-3!">
-              <button className="button button-primary min-h-14! w-full! @min-[365px]:w-auto!" data-enhance-button="right" onClick={() => scrollTo("work")}>View my work <Icon name="arrow" /></button>
-              <a className="button hero-resume min-h-14! w-full! @min-[365px]:w-auto!" data-enhance-button="down" href="/sanjeev-ux-resume.docx" download>Download resume <Icon name="download" size={17} /></a>
+              <button className="button button-primary min-h-14! w-full! @min-[365px]:w-auto!" data-enhance-button="right" data-interaction-sound="click" onClick={() => scrollTo("work")}>View my work <Icon name="arrow" /></button>
+              <a className="button hero-resume min-h-14! w-full! @min-[365px]:w-auto!" data-enhance-button="down" data-interaction-sound="click" href="/sanjeev-ux-resume.docx" download>Download resume <Icon name="download" size={17} /></a>
             </div>
           </div>
           <div className="hero-visual reveal">
@@ -1341,7 +1362,7 @@ export default function App() {
         <section className="work section" id="work" tabIndex={-1}>
           <SectionTitle kicker="Areas of focus" title="Work" copy="Designing intuitive, scalable products across enterprise, B2B, government and finance." />
           <div className="domain-grid" style={{ gridAutoRows: "1fr" }}>
-            <article data-spotlight className="card-frame domain-card reveal" style={{ transitionDelay: "0ms" }}>
+            <article data-spotlight data-interaction-sound="click" className="card-frame domain-card reveal" style={{ transitionDelay: "0ms" }}>
               <span className="domain-icon" style={{ backgroundColor: "rgba(91, 76, 240, 0.15)" }}><Icon name="enterprise" size={28} shapeStroke={selectedWorkIconStroke} /></span>
               <h3>Enterprise</h3>
               <span style={{ display: "block", margin: "-6px 0 14px", color: "var(--muted)", fontSize: "12px", fontWeight: 600 }}>Oracle</span>
@@ -1352,7 +1373,7 @@ export default function App() {
                 <span>Task Efficiency</span>
               </div>
             </article>
-            <article data-spotlight className="card-frame domain-card reveal" style={{ transitionDelay: "60ms, 60ms, 0ms" }}>
+            <article data-spotlight data-interaction-sound="click" className="card-frame domain-card reveal" style={{ transitionDelay: "60ms, 60ms, 0ms" }}>
               <span className="domain-icon" style={{ backgroundColor: "rgba(91, 76, 240, 0.15)" }}><Icon name="business" size={28} shapeStroke={selectedWorkIconStroke} /></span>
               <h3>B2B</h3>
               <span style={{ display: "block", margin: "-6px 0 14px", color: "var(--muted)", fontSize: "12px", fontWeight: 600 }}>Oracle · Quadrant Technologies</span>
@@ -1363,7 +1384,7 @@ export default function App() {
                 <span>Prototyping</span>
               </div>
             </article>
-            <article data-spotlight className="card-frame domain-card reveal" style={{ transitionDelay: "120ms, 120ms, 0ms" }}>
+            <article data-spotlight data-interaction-sound="click" className="card-frame domain-card reveal" style={{ transitionDelay: "120ms, 120ms, 0ms" }}>
               <span className="domain-icon" style={{ backgroundColor: "rgba(91, 76, 240, 0.15)" }}>
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M2 21h20M12 3 2 8h20L12 3Z" stroke={selectedWorkIconStroke} />
@@ -1378,7 +1399,7 @@ export default function App() {
                 <span>Design Systems</span>
               </div>
             </article>
-            <article data-spotlight className="card-frame domain-card reveal" style={{ transitionDelay: "180ms, 180ms, 0ms" }}>
+            <article data-spotlight data-interaction-sound="click" className="card-frame domain-card reveal" style={{ transitionDelay: "180ms, 180ms, 0ms" }}>
               <span className="domain-icon" style={{ backgroundColor: "rgba(91, 76, 240, 0.15)" }}><Icon name="finance" size={28} shapeStroke={selectedWorkIconStroke} /></span>
               <h3>Finance &amp; Payments</h3>
               <span style={{ display: "block", margin: "-6px 0 14px", color: "var(--muted)", fontSize: "12px", fontWeight: 600 }}>Quadrant Technologies · RTA Dubai</span>
@@ -1393,7 +1414,7 @@ export default function App() {
           <FeaturedStudies open={caseRoute.open} />
           <div className="work-cta reveal">
             <p>Detailed case studies and project visuals are available on my Behance profile.</p>
-            <a className="button button-primary" data-enhance-button="right" href="https://www.behance.net/sanjeevkumar412" target="_blank" rel="noreferrer">
+            <a className="button button-primary" data-enhance-button="right" data-interaction-sound="click" href="https://www.behance.net/sanjeevkumar412" target="_blank" rel="noreferrer">
               View Full Portfolio&nbsp;&nbsp;&nbsp;<Icon name="arrow" />
             </a>
           </div>
