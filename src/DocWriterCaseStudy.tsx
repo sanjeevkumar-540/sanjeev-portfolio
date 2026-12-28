@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
-import { caseStudies } from "./caseStudies";
+import { caseStudies, docWriterProcessingReduction } from "./caseStudies";
 import { body, Bullets, Callout, chip, FlowViewer, InfoCards, ProcessRail, Stage, surface, Table, title } from "./RtaCaseStudy";
 
 const study = caseStudies[1];
+type RenderCount = (value: number, suffix?: "+" | "%") => ReactNode;
+const limeCard = "card-frame min-w-0 border-[var(--lime)]! bg-[var(--lime)] text-black";
+const limePill = "w-fit rounded-full bg-[var(--lime)] px-3 py-1 text-sm font-semibold text-black";
 
 export const docWriterStudy = {
   title: study.title,
@@ -21,18 +24,19 @@ export const docWriterResponsibilities = [
 ];
 
 const summary = [
-  ["The problem", "As document customization grew, users spent most of their effort validating generated outputs and checking variable mappings before publishing, and every issue sent them back through the same review loop."],
-  ["What I did", "Reframed the problem from creating documents to validating them, and designed one connected workflow: Document Library, Preview Configuration, Preview Repository and embedded PDF review."],
-  ["The result", "A clearer, more confident path to publication with less review friction and easier document discovery. [Add measurable outcome.]"],
+  ["The problem", "In the legacy flow, documents were generated through DocuSign, so every change meant repeating the process from the document inputs, and users spent most of their effort validating outputs and checking variable mappings before publishing."],
+  ["What I did", "Reframed the problem from creating documents to validating them, and designed one connected workflow: Document Library, Preview Configuration, Preview Repository and embedded PDF review, with standard inputs, direct PDF generation and instant previews."],
+  ["The result", `${docWriterProcessingReduction}% reduction in document processing time. No DocuSign dependency, standard inputs from the start, and instant preview of changes let users validate and publish with confidence.`],
 ];
 
 const metrics = [
-  [6, "+", "business-critical workflows designed"],
-  [4, undefined, "key design decisions, each with alternatives weighed"],
-  [3, undefined, "research themes that reframed the problem"],
+  [docWriterProcessingReduction, "%", "Lower document processing time", true],
+  [6, "+", "business-critical workflows designed", false],
+  [4, undefined, "key design decisions, each with alternatives weighed", false],
+  [3, undefined, "research themes that reframed the problem", false],
 ] as const;
 
-export function DocWriterSummary({ count }: { count: (value: number, suffix?: "+") => ReactNode }) {
+export function DocWriterSummary({ count }: { count: RenderCount }) {
   return <>
     <section aria-labelledby="docwriter-summary" className="mt-8">
       <div className={`${surface} reveal border-[var(--card-hover-border)]! sm:p-6`}>
@@ -48,14 +52,10 @@ export function DocWriterSummary({ count }: { count: (value: number, suffix?: "+
     <section aria-labelledby="docwriter-metrics" className="mt-[var(--section-group-gap)]">
       <h2 id="docwriter-metrics" className="mb-4 text-2xl font-bold tracking-tight text-[var(--heading)]">Key numbers</h2>
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {metrics.map(([value, suffix, label]) => <div key={value} data-spotlight className={`${surface} reveal flex flex-col`}>
-          <dt className="order-2 text-sm font-semibold text-[var(--heading)]">{label}</dt>
-          <dd className="mb-2 text-3xl font-bold tracking-tight text-[var(--lime)] sm:text-4xl">{count(value, suffix)}</dd>
+        {metrics.map(([value, suffix, label, highlighted]) => <div key={label} data-spotlight={!highlighted || undefined} className={`${highlighted ? `${limeCard} p-4 sm:p-5` : surface} reveal flex flex-col`}>
+          <dt className={`order-2 text-sm font-semibold ${highlighted ? "text-black" : "text-[var(--heading)]"}`}>{label}</dt>
+          <dd className={`mb-2 text-3xl font-bold tracking-tight sm:text-4xl ${highlighted ? "text-black" : "text-[var(--lime)]"}`}>{count(value, suffix)}</dd>
         </div>)}
-        <div className="card-frame reveal min-w-0 border-[var(--lime)]! bg-[var(--lime)] p-4 text-black sm:p-5">
-          <dt className="text-base font-bold">[Add metric]</dt>
-          <dd className="mt-2 text-sm">Measured outcome</dd>
-        </div>
       </dl>
     </section>
   </>;
@@ -125,11 +125,58 @@ const flow = [
 ] as const;
 
 const validation = [
-  ["A centralized location helps document-related work.", "A single starting point kept document access and validation together.", "Kept the Document Library as the primary entry point."],
-  ["Users should generate previews without losing document context.", "The side panel kept the selected document in view during setup.", "Kept the side-panel preview workflow."],
-  ["Generated previews should stay accessible after creation.", "Generated outputs needed a place separate from templates.", "Introduced a dedicated Preview Repository."],
-  ["Validation should happen within the workflow.", "An embedded viewer removed the need to download a PDF just to check it.", "Integrated in-app PDF review."],
+  ["A centralized location helps document-related work.", "Kept the Document Library as the primary entry point."],
+  ["Users should generate previews without losing document context.", "Kept the side-panel preview workflow."],
+  ["Generated previews should stay accessible after creation.", "Introduced a dedicated Preview Repository."],
+  ["Validation should happen within the workflow.", "Integrated in-app PDF review."],
 ];
+
+const impactDrivers = [
+  ["Standard inputs available from the start", "No need to re-enter document inputs for each document."],
+  ["No DocuSign dependency", "Documents generate directly as PDFs, with no external platform in the loop."],
+  ["Instant preview of changes", "One change no longer means repeating the whole process."],
+  ["Real-time value checking in the preview", "Errors are caught before publishing."],
+  ["Embedded PDF review", "Review happens inside the platform, with no download-and-open step."],
+];
+
+function Impact({ count }: { count: RenderCount }) {
+  return <section aria-labelledby="docwriter-impact" className="grid gap-5 border-t border-[var(--card-border)] pt-6">
+    <div>
+      <p className="kicker mb-2">Impact</p>
+      <h2 id="docwriter-impact" className="text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">Faster to publish, with fewer surprises.</h2>
+    </div>
+    <dl className="grid gap-3 sm:grid-cols-[3fr_2fr]">
+      <div className={`${limeCard} reveal flex flex-col justify-center p-5 sm:p-6`}>
+        <dt className="order-2 text-base font-semibold">reduction in document processing time</dt>
+        <dd className="mb-2 text-5xl font-bold leading-none tracking-tight sm:text-6xl">{count(docWriterProcessingReduction, "%")}</dd>
+      </div>
+      <div data-spotlight className={`${surface} reveal flex flex-col justify-center`}>
+        <dt className={`order-2 ${body}`}>Changes are visible immediately in the preview</dt>
+        <dd className="mb-2 text-3xl font-bold tracking-tight text-[var(--heading)]">Instant</dd>
+      </div>
+    </dl>
+    <p className={body}><strong className="text-[var(--heading)]">How it was measured:</strong> Compared the time to produce a validated, publish-ready document in the legacy flow and in DocWriter, calculated across all lien waiver document types.</p>
+    <div className="mt-2 grid gap-3">
+      <h3 className={title}>Before and after</h3>
+      <article data-spotlight className={`${surface} reveal`}>
+        <h4 className="w-fit rounded-full border border-rose-300/25 bg-rose-300/8 px-3 py-1 text-sm font-semibold text-rose-200">BEFORE · Legacy payment management</h4>
+        <p className={`mt-3 ${body}`}>Documents were generated through DocuSign, so values came from that platform. To check a single change, users had to repeat the entire process starting from the document inputs.</p>
+      </article>
+      <div className="flex items-center justify-center gap-2">
+        <span aria-hidden="true" className="text-lg text-[var(--muted)]">↓</span>
+        <p className={limePill}>{docWriterProcessingReduction}% lower processing time</p>
+      </div>
+      <article data-spotlight className={`${surface} reveal`}>
+        <h4 className={limePill}>AFTER · DocWriter</h4>
+        <p className={`mt-3 ${body}`}>Standard inputs are available from the start, with no DocuSign dependency. A PDF is generated directly, and changes appear instantly in the preview.</p>
+      </article>
+    </div>
+    <div className="mt-2 grid gap-3">
+      <h3 className={title}>Why the time dropped</h3>
+      <Table headers={["Cause", "Effect"]} rows={impactDrivers} stackCards />
+    </div>
+  </section>;
+}
 
 function CardList({ items, numbered = false }: { items: string[]; numbered?: boolean }) {
   return <ul className="grid gap-3 sm:grid-cols-2">
@@ -160,12 +207,12 @@ function Decisions() {
 
 const stageProps = { steps, prefix: "docwriter" } as const;
 
-export function DocWriterProcess({ image }: { image: (index: number) => ReactNode }) {
+export function DocWriterProcess({ image, count }: { image: (index: number) => ReactNode; count: RenderCount }) {
   return <ProcessRail {...stageProps} blackActiveText>
     <section aria-labelledby="docwriter-overview" data-ends-with-image="" className="grid gap-5">
       <h2 id="docwriter-overview" className="text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">Overview</h2>
       <InfoCards reveal items={[
-        ["The challenge", "Textura TPM supports construction payment workflows where invoices and lien waivers must be generated, reviewed and published accurately. Generation was automated, but validating the generated output before publishing had become the bottleneck."],
+        ["The challenge", "Textura TPM supports construction payment workflows where invoices and lien waivers must be generated, reviewed and published accurately. In the legacy flow, documents were generated through DocuSign, so values came from that platform and every change meant repeating the process from the document inputs. Validating the generated output before publishing had become the bottleneck."],
         ["The objective", "Design a centralized document validation experience that streamlines review and publishing while improving confidence in document accuracy."],
       ]} />
       {image(0)}
@@ -220,12 +267,11 @@ export function DocWriterProcess({ image }: { image: (index: number) => ReactNod
 
     <Stage {...stageProps} index={4} intro="Validated through stakeholder and design reviews.">
       <div className="grid gap-3 sm:grid-cols-2">
-        {validation.map(([assumption, finding, outcome]) => <article key={assumption} data-spotlight className={`${surface} reveal`}>
+        {validation.map(([assumption, outcome]) => <article key={assumption} data-spotlight className={`${surface} reveal`}>
           <p className="text-sm font-semibold text-[var(--accent-text)]">Assumption</p>
           <h3 className={`mt-1 ${title}`}>{assumption}</h3>
-          <dl className="mt-4 grid gap-3 border-t border-[var(--card-border)] pt-3">
-            <div><dt className="text-sm font-semibold text-[var(--heading)]">What the review showed</dt><dd className={`mt-1 ${body}`}>{finding}</dd></div>
-            <div><dt className="text-sm font-semibold text-[var(--heading)]">Outcome</dt><dd className={`mt-1 ${body}`}>{outcome}</dd></div>
+          <dl className="mt-4 border-t border-[var(--card-border)] pt-3">
+            <dt className="text-sm font-semibold text-[var(--heading)]">Outcome</dt><dd className={`mt-1 ${body}`}>{outcome}</dd>
           </dl>
         </article>)}
       </div>
@@ -236,16 +282,10 @@ export function DocWriterProcess({ image }: { image: (index: number) => ReactNod
       ]} />]]} />
     </Stage>
 
-    <section aria-labelledby="docwriter-impact" className="grid gap-5 border-t border-[var(--card-border)] pt-6">
-      <h2 id="docwriter-impact" className="text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">Impact and learning</h2>
-      <div data-spotlight className={`${surface} reveal border-[var(--lime)]/45!`}>
-        <h3 className="text-xl font-semibold text-[var(--heading)]">Impact</h3>
-        <p className={`mt-2 ${body}`}>[Key result and how it was measured]</p>
-        <div className={`mt-4 border-t border-[var(--card-border)] pt-3 ${body}`}>
-          <p className="mb-2 font-semibold text-[var(--heading)]">Qualitative outcomes</p>
-          <Bullets items={["Reduced review friction", "Improved document discoverability", "A streamlined path from generation to publication"]} />
-        </div>
-      </div>
+    <Impact count={count} />
+
+    <section aria-labelledby="docwriter-learning" className="grid gap-5 border-t border-[var(--card-border)] pt-6">
+      <h2 id="docwriter-learning" className="text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">Learning</h2>
       <InfoCards reveal columns="md:grid-cols-3" items={[
         ["Design around the actual job", "Users spent more time validating outputs than managing documents."],
         ["Enterprise UX needs workflow thinking", "Design for how people move from one task to the next, not just for each screen in isolation."],

@@ -1086,7 +1086,7 @@ function StudyLightbox({ images, index, setIndex, close, adaptive = false }: { i
         <button type="button" className={`icon-button shrink-0 ${caseFocus}`} aria-label="Previous image" onClick={() => move(-1)}><span className="rotate-180"><Icon name="arrow" /></span></button>
         <div className="min-w-0 text-center" aria-live="polite">
           <p className="text-sm font-semibold tabular-nums">{index + 1} / {total}</p>
-          <p className="text-sm text-[var(--muted)]">{slot.caption}</p>
+          <p className="text-sm text-[var(--muted)]">{slot.captionLead && <strong className="text-[var(--heading)]">{slot.captionLead} </strong>}{slot.caption}</p>
         </div>
         <button type="button" className={`icon-button shrink-0 ${caseFocus}`} aria-label="Next image" onClick={() => move(1)}><Icon name="arrow" /></button>
       </div>
@@ -1120,7 +1120,7 @@ function CaseStudyPage({ study, open, back }: { study: CaseStudy; open: OpenStud
             } : undefined}
           />
         </button>
-        <figcaption className={`mt-3 w-full text-[15px] leading-normal text-[var(--muted)]${isRta ? "" : " max-w-[70ch]"}`}><strong className="text-[var(--heading)]">{slot.alt}.</strong> {slot.caption}</figcaption>
+        <figcaption className={`mt-3 w-full text-[15px] leading-normal text-[var(--muted)]${isRta ? "" : " max-w-[70ch]"}`}><strong className="text-[var(--heading)]">{slot.captionLead ?? `${slot.alt}.`}</strong> {slot.caption}</figcaption>
       </figure>
     );
   };
@@ -1148,7 +1148,7 @@ function CaseStudyPage({ study, open, back }: { study: CaseStudy; open: OpenStud
         <RtaProcess image={renderImage} count={(value, suffix) => <CountUp value={value} suffix={suffix} />} />
       </> : <>
         <DocWriterSummary count={(value, suffix) => <CountUp value={value} suffix={suffix} />} />
-        <DocWriterProcess image={renderImage} />
+        <DocWriterProcess image={renderImage} count={(value, suffix) => <CountUp value={value} suffix={suffix} />} />
       </>}
       <nav className="mt-[var(--section-space)]" aria-label="Case study navigation">
         <a href={`#${next.id}`} onClick={(event) => open(event, next)} data-spotlight className={`card-frame group flex min-h-24 flex-wrap items-center justify-between gap-4 bg-[var(--surface)] p-5 sm:p-6 ${caseFocus}`}>

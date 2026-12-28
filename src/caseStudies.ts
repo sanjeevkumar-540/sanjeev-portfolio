@@ -4,20 +4,22 @@ export type CaseStudyImage = {
   src: string | null;
   alt: string;
   caption: string;
+  captionLead?: string;
 };
 
 export const docWriterImages: CaseStudyImage[] = [
   ["01-hero-screens", "DocWriter overview", "The connected experience from finding a document to reviewing a generated preview."],
-  ["02-current-workflow-loop", "The current workflow", "Every discrepancy sent users back through review and variable verification."],
-  ["03-information-architecture", "Information architecture", "The architecture mirrors the validation lifecycle: Document Library, Preview Configuration, Preview Repository, Document Review."],
-  ["04-user-flow", "End-to-end flow", "Three stages: discover and select, generate and access, validate and complete."],
+  ["02-current-workflow-loop", "The current workflow", "every discrepancy sent users back through review and variable verification.", "The current workflow:"],
+  ["03-information-architecture", "Information architecture", "Document Library, Preview Configuration, Preview Repository, Document Review.", "The architecture mirrors the validation lifecycle:"],
+  ["04-user-flow", "End-to-end flow", "discover and select, generate and access, validate and complete.", "End-to-end flow in 3 stages:"],
   ["05-document-library", "Document Library", "Search, filter, upload TAR files and start a preview from one place."],
   ["06-preview-configuration", "Preview Configuration", "Configure a preview without leaving the library."],
   ["07-preview-repository", "Preview Repository", "Find and revisit generated outputs."],
   ["08-document-review-pdf", "Document Review", "Verify the generated PDF before publishing."],
-].map(([id, alt, caption]) => ({ id, number: id.slice(0, 2), src: null, alt, caption }));
+].map(([id, alt, caption, captionLead]) => ({ id, number: id.slice(0, 2), src: null, alt, caption, captionLead }));
 
 export const rtaDropOffReduction = 20;
+export const docWriterProcessingReduction = 40;
 
 export const caseStudies = [
   {
@@ -33,7 +35,7 @@ export const caseStudies = [
     title: "Oracle Textura TPM · DocWriter",
     tags: ["Enterprise", "B2B", "Construction Payments"],
     description: "Designed a centralized workflow for validating and publishing construction payment documents with confidence.",
-    result: "[Key result]",
+    result: `${docWriterProcessingReduction}% faster document processing`,
     images: docWriterImages,
   },
 ] as const;
