@@ -226,6 +226,33 @@ export function RtaSummary({ count }: { count: RenderCount }) {
 
 function ResearchAccordion() {
   const [expanded, setExpanded] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const interviews = [
+    {
+      question: "What are the primary business goals for this service?",
+      responses: ["Increase digital service adoption.", "Encourage self-service payments."],
+      finding: "The flow should be simple and efficient.",
+      decision: "Keep process limited to 3 steps.",
+    },
+    {
+      question: "What are the most common customer support requests?",
+      responses: ["Fine verification queries.", "Receipt requests.", "Payment confirmation questions."],
+      finding: "Users need more visibility and reassurance.",
+      decision: "Detailed fine review and enhanced success screen.",
+    },
+    {
+      question: "Are users allowed to pay selected fines?",
+      responses: ["Yes, partial payment is supported."],
+      finding: "Users need payment flexibility.",
+      decision: "Selectable fine list.",
+    },
+    {
+      question: "Are there any constraints around user identification?",
+      responses: ["Users may search using different identifiers."],
+      finding: "Search should not depend on a single identifier.",
+      decision: "Three search options.",
+    },
+  ];
   return (
     <div className="card-frame bg-[var(--surface)]">
       <button type="button" aria-expanded={expanded} aria-controls="rta-research" onClick={() => setExpanded(!expanded)} className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 rounded-[var(--card-radius)] p-(--study-card-padding) text-left ${title} ${focus}`}>
@@ -235,10 +262,49 @@ function ResearchAccordion() {
         <div className="min-h-0 overflow-hidden">
           <dl className="grid gap-(--study-card-gap) px-(--study-card-padding) pb-(--study-card-padding) sm:grid-cols-2">
             <div><dt className={`study-card-heading ${title}`}>User interview Q&amp;A</dt><dd className={body}>What helps users trust a fine? Violation details and photo evidence. What confirms payment? An immediate receipt.</dd></div>
-            <div><dt className={`study-card-heading ${title}`}>Stakeholder interviews</dt><dd className={body}>[Add stakeholder interview notes and operational constraints.]</dd></div>
+            <div className="min-w-0">
+              <dt className={title}>Stakeholder interviews</dt>
+              <dd>
+                <p className={`mt-(--study-card-copy-gap) ${supporting}${detailsOpen ? "" : " line-clamp-2"}`}>Business and support teams wanted a simple, self-service flow. Common requests were fine verification, receipts and payment confirmation. Partial payment is supported, and users may identify themselves with different identifiers.</p>
+                <button type="button" aria-expanded={detailsOpen} aria-controls="rta-stakeholder-details" onClick={() => setDetailsOpen(!detailsOpen)} className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm text-sm font-semibold text-[var(--accent-text)] hover:underline ${focus}`}>
+                  {detailsOpen ? "Hide details" : "View details"}
+                  <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={`motion-safe:transition-transform motion-safe:duration-300 ${detailsOpen ? "-rotate-90" : "rotate-90"}`}><path d="M2.5 8h10m-4-4 4 4-4 4" /></svg>
+                </button>
+              </dd>
+            </div>
             <div><dt className={`study-card-heading ${title}`}>Empathy map</dt><dd className={body}>Users seek certainty before paying and proof afterward. Anxiety builds when the violation or payable total is unclear.</dd></div>
             <div><dt className={`study-card-heading ${title}`}>Affinity mapping</dt><dd className={body}>Fine Retrieval, Verification and Trust, Payment Control, Transparency, Post-Payment Confidence.</dd></div>
           </dl>
+          <div id="rta-stakeholder-details" inert={!detailsOpen} aria-hidden={!detailsOpen} className={`grid motion-safe:transition-[grid-template-rows] motion-safe:duration-300 ${detailsOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+            <div className="min-h-0 overflow-hidden">
+              <div className="grid auto-rows-fr gap-5 px-(--study-card-padding) pb-(--study-card-padding) sm:grid-cols-2">
+                {interviews.map(({ question, responses, finding, decision }, index) => (
+                  <article key={question} className="card-frame grid min-w-0 grid-rows-[auto_1fr] gap-3 bg-[var(--surface)] p-7">
+                    <header>
+                      <span className="inline-flex rounded-full bg-[var(--primary)]/15 px-3 py-1 text-sm font-semibold text-[var(--accent-text)]">Q{index + 1}</span>
+                      <h3 className={`mt-(--study-tag-gap) ${title}`}>{question}</h3>
+                    </header>
+                    <div className="grid content-start gap-3">
+                      <div className="rounded-xl bg-[var(--page)] p-3">
+                        <h4 className="mb-2 text-sm font-semibold text-[var(--heading)] uppercase">Sample responses</h4>
+                        <ul className={`list-disc space-y-1 pl-5 ${supporting}`}>
+                          {responses.map((response) => <li key={response}>{response}</li>)}
+                        </ul>
+                      </div>
+                      <div className="rounded-xl bg-teal-400/8 p-3">
+                        <h4 className="mb-2 text-sm font-semibold text-teal-200 uppercase">Finding</h4>
+                        <p className={supporting}>{finding}</p>
+                      </div>
+                      <div className="rounded-xl bg-[var(--primary)]/12 p-3">
+                        <h4 className="mb-2 text-sm font-semibold text-[var(--accent-text)] uppercase">Design decision</h4>
+                        <p className={supporting}>{decision}</p>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
