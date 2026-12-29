@@ -705,8 +705,26 @@ export function RtaProcess({ image, count }: { image: RenderImage; count: Render
             <p className={`mt-(--study-card-copy-gap) ${body}`}><strong className="text-[var(--heading)]">{rtaDropOffReduction}% reduction in checkout drop-off</strong></p>
           </div>
           <InfoCards items={[
-            ["What worked", "[Add the decisions that had the strongest impact.]"],
-            ["What I'd do next", "[Add follow-up research, measurements, or improvements.]"],
+            ["What worked", <ul className="list-disc space-y-3 pl-5">
+              <li>Redesigned the Public Transport Fine Payment experience into a <strong>simplified multi-step flow</strong>, improving <strong>search discoverability, payment transparency and user confidence</strong>.</li>
+              <li>In <strong>Search for Fines</strong>, added <strong>Fine Number, Emirates ID and Passport</strong> as clearly visible cards with <strong>radio selection</strong>, so users can find their fines <strong>without remembering a specific fine number</strong>.</li>
+            </ul>],
+            ["What I'd do next", <>
+              <p className={supporting}>Building on this flow, the next phase covers:</p>
+              <ul role="list" className="mt-(--study-list-gap) grid gap-3">
+                {[
+                  ["Bulk payment", "M5 16H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1v1M8 8h12a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Zm-1 4h14"],
+                  ["Installments", "M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm2-2v4m10-4v4M3 10h18"],
+                  ["Refunds", "m8 5-5 5 5 5m-5-5h11a5 5 0 0 1 0 10h-3"],
+                  ["Approvals", "m5 12 4 4L19 6"],
+                ].map(([label, path]) => (
+                  <li key={label} className="flex items-center gap-2.5">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[var(--accent-text)]"><path d={path} /></svg>
+                    <strong>{label}</strong>
+                  </li>
+                ))}
+              </ul>
+            </>],
           ]} />
         </section>
     </ProcessRail>
