@@ -194,7 +194,7 @@ export function RtaSummary({ count }: { count: RenderCount }) {
       <div className="mt-(--study-heading-content) grid gap-(--study-card-gap) md:grid-cols-3">
         {[
           ["The problem", "Users could pay fines online, but struggled to find fines, verify violations, understand amounts and trust the outcome."],
-          ["What I did", "Led research, defined 5 problem areas, designed a guided 3-step flow with flexible search, evidence view, selectable fines and a transparent fee breakdown, and validated it with 6 participants."],
+          ["What I did", "Led research, defined 5 problem areas, designed a guided 3-step flow with flexible search, evidence view, selectable fines and a transparent fee breakdown, and validated it with 20 participants."],
           ["The result", `${rtaDropOffReduction}% reduction in checkout drop-off, with every key decision backed by research and validated in usability testing. All 7 accessibility criteria passed.`],
         ].map(([heading, copy]) => (
           <div key={heading} className="border-t border-[var(--card-border)] pt-3">
@@ -690,7 +690,7 @@ export function RtaProcess({ image, count }: { image: RenderImage; count: Render
         </Stage>
         <Stage index={4}>
           <InfoCards columns="md:grid-cols-3" items={[
-            ["Participants", "6 participants: UAE residents and international visitors."],
+            ["Participants", "20 participants: UAE residents and international visitors."],
             ["Scenarios", "Search with Emirates ID, review multiple fines and pay only one, verify using View Image, pay and download the receipt."],
             ["Objective", "Can users search, review and pay without guidance?"],
           ]} />
