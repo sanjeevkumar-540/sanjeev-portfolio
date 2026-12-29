@@ -226,6 +226,7 @@ export function RtaSummary({ count }: { count: RenderCount }) {
 
 function ResearchAccordion() {
   const [expanded, setExpanded] = useState(false);
+  const [expansionSettled, setExpansionSettled] = useState(false);
   const [active, setActive] = useState<number | null>(null);
   const [shown, setShown] = useState(0);
   const [previous, setPrevious] = useState<number | null>(null);
@@ -235,6 +236,12 @@ function ResearchAccordion() {
   const outgoing = useRef<HTMLDivElement>(null);
   const previousHeight = useRef(0);
   const keyboardOpen = useRef(false);
+  useEffect(() => {
+    if (!expanded) return;
+    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300;
+    const timer = window.setTimeout(() => setExpansionSettled(true), delay);
+    return () => window.clearTimeout(timer);
+  }, [expanded]);
   const stakeholderSummary = "Business and support teams wanted a simple, self-service flow. Common requests were fine verification, receipts and payment confirmation. Partial payment is supported, and users may identify themselves with different identifiers.";
   const cells = [
     ["User interview Q&A", "What helps users trust a fine? Violation details and photo evidence. What confirms payment? An immediate receipt."],
@@ -335,15 +342,16 @@ function ResearchAccordion() {
 
   const pill = "inline-flex rounded-full bg-[var(--primary)]/15 px-3 py-1 text-sm font-semibold text-[var(--accent-text)]";
   const blockLabel = "mb-2 text-sm font-semibold uppercase";
+  const detailCard = "min-w-0 rounded-[20px] bg-[#1E1E26] p-7 wrap-anywhere";
   const list = (items: readonly string[]) => <ul className={`list-disc space-y-1 pl-5 ${supporting}`}>{items.map((item) => <li key={item}>{item}</li>)}</ul>;
 
   function renderDetails(index: number) {
     if (index < 2) return (
       <div className="grid gap-5">
         {index === 1 && <p className={supporting}>{stakeholderSummary}</p>}
-        <div className="grid auto-rows-fr gap-5 sm:grid-cols-2">
+        <div className="grid auto-rows-fr gap-4 sm:grid-cols-2">
           {(index === 0 ? userInterviews : interviews).map(({ question, responses, finding, decision }, number) => (
-            <article key={question} className="card-frame grid min-w-0 content-start gap-3 bg-[var(--surface)] p-7">
+            <article key={question} className={`${detailCard} grid content-start gap-3`}>
               <header><span className={pill}>Q{number + 1}</span><h3 className={`mt-(--study-tag-gap) ${title}`}>{question}</h3></header>
               <div className="rounded-xl bg-[var(--page)] p-3"><h4 className={`${blockLabel} text-[var(--heading)]`}>Sample responses</h4>{list(responses)}</div>
               <div className="rounded-xl bg-teal-400/8 p-3"><h4 className={`${blockLabel} text-teal-200`}>Finding</h4><p className={supporting}>{finding}</p></div>
@@ -359,20 +367,22 @@ function ResearchAccordion() {
           <p className={supporting}>Mapping Ahmed's thoughts, feelings and actions through the fine payment journey to uncover friction points and design opportunities.</p>
           <p className={`w-fit ${pill}`}>User: Ahmed, public transport user</p>
         </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {empathy.map(([label, items]) => (
-            <article key={label} className={`${surface} ${label === "Pains" ? "bg-orange-300/8!" : label === "Gains" ? "bg-emerald-300/8!" : ""}`}>
-              <h3 className={`${blockLabel} ${label === "Pains" ? "text-orange-200" : label === "Gains" ? "text-emerald-200" : "text-[var(--heading)]"}`}>{label}</h3>
-              {list(items)}
+            <article key={label} className={detailCard}>
+              <div className={`h-full rounded-xl p-3 ${label === "Pains" ? "bg-orange-300/8" : label === "Gains" ? "bg-emerald-300/8" : "bg-[var(--page)]"}`}>
+                <h3 className={`${blockLabel} ${label === "Pains" ? "text-orange-200" : label === "Gains" ? "text-emerald-200" : "text-[var(--heading)]"}`}>{label}</h3>
+                {list(items)}
+              </div>
             </article>
           ))}
         </div>
-        <Callout><strong className="text-[var(--heading)]">Strategic outcome:</strong> Ahmed's cautious mindset shows that transparency is the most critical factor for his trust. Evidence-based review and flexible payment directly resolve his main fear of paying the 'wrong violation.'</Callout>
+        <p className={`${detailCard} ${body}`}><strong className="text-[var(--heading)]">Strategic outcome:</strong> Ahmed's cautious mindset shows that transparency is the most critical factor for his trust. Evidence-based review and flexible payment directly resolve his main fear of paying the 'wrong violation.'</p>
         <div className="grid gap-3">
           <h3 className={title}>Key takeaways</h3>
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {takeaways.map(([tag, statement, result], number) => (
-              <article key={tag} className="card-frame grid min-w-0 content-start gap-3 bg-[var(--surface)] p-4 wrap-anywhere">
+              <article key={tag} className={`${detailCard} grid content-start gap-3`}>
                 <span className={`w-fit ${pill}`}>{String(number + 1).padStart(2, "0")}</span>
                 <h4 className={title}>{tag}</h4>
                 <p className={supporting}>{statement}</p>
@@ -386,13 +396,13 @@ function ResearchAccordion() {
     return (
       <div className="grid gap-5">
         <p className={supporting}>Five themes emerged from clustering research observations, each revealing a distinct pattern in how users experience the fine payment journey.</p>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {themes.map(([theme, notes, pattern], number) => (
-            <article key={theme} className={`${surface} flex flex-col gap-3`}>
+            <article key={theme} className={`${detailCard} flex flex-col gap-3`}>
               <span className={`w-fit ${pill}`}>THEME {number + 1}</span>
               <h3 className={title}>{theme}</h3>
               <div className="grow"><h4 className={`${blockLabel} text-[var(--heading)]`}>Sticky notes</h4>{list(notes)}</div>
-              <div className="border-t border-[var(--card-border)] pt-3">
+              <div className="border-t border-white/[0.06] pt-3">
                 <h4 className={`${blockLabel} text-[var(--heading)]`}>Pattern</h4>
                 <p className="text-[15px] leading-relaxed font-semibold text-[var(--accent-text)]">{pattern}</p>
               </div>
@@ -405,31 +415,32 @@ function ResearchAccordion() {
 
   return (
     <div className="card-frame bg-[var(--surface)]">
-      <button type="button" aria-expanded={expanded} aria-controls="rta-research" onClick={() => setExpanded(!expanded)} className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 rounded-[var(--card-radius)] p-(--study-card-padding) text-left ${title} ${focus}`}>
+      <button type="button" aria-expanded={expanded} aria-controls="rta-research" onClick={() => { setExpansionSettled(false); setExpanded(!expanded); }} className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 rounded-[var(--card-radius)] p-(--study-card-padding) text-left ${title} ${focus}`}>
         See the full research <span aria-hidden="true" className="text-xl text-[var(--accent-text)]">{expanded ? "−" : "+"}</span>
       </button>
       <div id="rta-research" inert={!expanded} aria-hidden={!expanded} className={`grid motion-safe:transition-[grid-template-rows] motion-safe:duration-300 ${expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-        <div className="min-h-0 overflow-hidden">
-          <div className="grid gap-x-(--study-card-gap) px-(--study-card-padding) pb-(--study-card-padding) sm:grid-cols-2">
+        <div className={`min-h-0 ${expansionSettled ? "" : "overflow-clip"}`}>
+          <div className="grid px-(--study-card-padding) pt-2 pb-(--study-card-padding) sm:grid-cols-2">
             {cells.map(([label, summary], index) => (
-              <div key={label} style={{ order: index * 2 }} className={`relative mb-(--study-card-gap) flex min-w-0 flex-col items-start before:pointer-events-none before:absolute before:-inset-2 before:rounded-xl before:border motion-safe:before:transition-[border-color,box-shadow] ${active === index ? "before:border-[var(--card-hover-border)] before:shadow-[0_0_16px_rgba(91,75,232,0.16)]" : "before:border-transparent"}`}>
-                <h3 className={title} id={`rta-research-topic-${index}`}>{label}</h3>
-                <p className={`mt-(--study-card-copy-gap) ${index === 1 ? `${supporting} line-clamp-2` : body}`}>{summary}</p>
-                <button type="button" aria-expanded={active === index} aria-controls="rta-research-details" aria-describedby={`rta-research-topic-${index}`} onClick={(event) => selectDetails(index, event.detail === 0)} className={`mt-auto inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm text-sm font-semibold text-[var(--accent-text)] hover:underline ${focus}`}>
+              <div key={label} style={{ order: index * 2 }} className={`relative flex min-w-0 flex-col items-start p-7 text-left motion-safe:transition-colors motion-safe:duration-200 ${active === index ? "bg-[#8B7CFF]/8 hover:bg-[#8B7CFF]/8" : "hover:bg-white/3"}`}>
+                {index > 0 && <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-white/[0.06] ${index === 1 ? "sm:hidden" : ""}`} />}
+                {index % 2 === 1 && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 hidden w-px bg-white/[0.06] sm:block" />}
+                {active === index && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-[#A5A0FF]" />}
+                <h3 className="text-lg font-semibold text-white" id={`rta-research-topic-${index}`}>{label}</h3>
+                <p className={`mt-(--study-card-copy-gap) ${supporting}`}>{summary}</p>
+                <button type="button" aria-expanded={active === index} aria-controls="rta-research-details" aria-describedby={`rta-research-topic-${index}`} onClick={(event) => selectDetails(index, event.detail === 0)} className={`mt-auto inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm text-sm font-medium text-[#A5A0FF] hover:underline ${focus}`}>
                   {active === index ? "Hide details" : "View details"}
                   <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={`motion-safe:transition-transform motion-safe:duration-300 ${active === index ? "-rotate-90" : "rotate-90"}`}><path d="M2.5 8h10m-4-4 4 4-4 4" /></svg>
                 </button>
               </div>
             ))}
             <div style={{ order: shown * 2 + 1 }} className={`grid min-w-0 motion-safe:transition-[grid-template-rows] motion-safe:duration-300 sm:order-last! sm:col-span-2 ${active === null ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}>
-              <div className="min-h-0 overflow-hidden">
-                <section ref={panel} id="rta-research-details" aria-labelledby={`rta-research-topic-${shown}`} inert={active === null} aria-hidden={active === null} tabIndex={-1} className={`relative mt-2 mb-(--study-card-gap) border-t border-[var(--card-border)] pt-2 ${focus}`}>
-                  <span aria-hidden="true" className={`absolute top-0 left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rotate-45 border-t border-l border-[var(--accent-text)] bg-[var(--surface)] ${shown % 2 === 0 ? "sm:left-1/4" : "sm:left-3/4"}`} />
-                  <div className="card-frame bg-[var(--surface)] p-8">
-                    <div ref={panelContent} className="relative overflow-hidden">
-                      {previous !== null && <div key={`previous-${previous}`} ref={outgoing} inert aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0">{renderDetails(previous)}</div>}
-                      <div key={`current-${shown}`} ref={incoming}>{renderDetails(shown)}</div>
-                    </div>
+              <div className="min-h-0 overflow-clip">
+                <section ref={panel} id="rta-research-details" aria-labelledby={`rta-research-topic-${shown}`} inert={active === null} aria-hidden={active === null} tabIndex={-1} className={`relative border-t border-white/[0.06] p-8 ${focus}`}>
+                  <span aria-hidden="true" className={`absolute top-0 left-1/2 h-1.5 w-3 -translate-x-1/2 bg-[#A5A0FF] [clip-path:polygon(50%_0,100%_100%,0_100%)] ${shown % 2 === 0 ? "sm:left-1/4" : "sm:left-3/4"}`} />
+                  <div ref={panelContent} className="relative overflow-clip">
+                    {previous !== null && <div key={`previous-${previous}`} ref={outgoing} inert aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0">{renderDetails(previous)}</div>}
+                    <div key={`current-${shown}`} ref={incoming}>{renderDetails(shown)}</div>
                   </div>
                 </section>
               </div>
