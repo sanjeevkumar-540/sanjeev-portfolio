@@ -32,7 +32,8 @@
   --study-caption-gap: 12px;
   --study-rail-width: 10rem;
   --study-rail-gap: 48px;
-  --study-hero-gap: 96px;
+  --study-back-gap: 28px;
+  --study-title-gap: 40px;
   --study-summary-gap: 72px;
   --study-metrics-gap: 64px;
   --study-metric-card-gap: 24px;
@@ -53,6 +54,8 @@
 
 @media (width <= 680px) {
   [data-case-study] {
+    --study-back-gap: 20px;
+    --study-title-gap: 28px;
     --study-section-space: 64px;
     --study-body-leading: 1.65;
     --study-block-gap: 32px;

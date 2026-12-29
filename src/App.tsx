@@ -69,22 +69,6 @@ function Icon({ name, size = 20, shapeStroke }: { name: IconName; size?: number;
   );
 }
 
-function SoundToggle() {
-  const { enabled, toggle } = useInteractionSound();
-  return (
-    <button type="button" aria-label="Interaction sounds" aria-pressed={enabled} title={enabled ? "Sound on" : "Sound off"} onClick={toggle} className="relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-current bg-transparent before:absolute before:-inset-[5px] before:rounded-full focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--accent-text)]">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        {enabled ? <>
-          <path d="M11 5 6 9H3v6h3l5 4V5Z" />
-          <path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" />
-        </> : <>
-          <path d="M11 11v8l-5-4H3V9h3m2-2 3-2v1M3 3l18 18" />
-        </>}
-      </svg>
-    </button>
-  );
-}
-
 const navItems = [
   ["work", "Work"],
   ["skills", "Skills"],
@@ -1149,10 +1133,10 @@ function CaseStudyPage({ study, open, back }: { study: CaseStudy; open: OpenStud
   };
   usePortfolioReveals(root);
   return (
-    <main data-case-study={study.id} ref={root} className="section max-w-(--study-width) pt-[calc(var(--nav-offset,98px)+var(--study-hero-gap))]! pb-(--study-section-space) [&_.kicker]:text-xs">
+    <main data-case-study={study.id} ref={root} className="section max-w-(--study-width) pt-[calc(var(--navbar-bottom,82px)+var(--study-back-gap))]! pb-(--study-section-space) [&_.kicker]:text-xs">
       <section aria-labelledby="case-study-title">
-        <a href="#work" onClick={back} data-interaction-sound="close" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold text-[var(--accent-text)] ${caseFocus}`}><span aria-hidden="true" className="rotate-180"><Icon name="arrow" size={18} /></span>Back to Work</a>
-        <header className="section-heading mt-8 mb-(--study-heading-content)!">
+        <a href="#work" onClick={back} data-interaction-sound="close" className={`flex min-h-11 w-fit items-center gap-2 rounded-lg text-sm font-semibold text-[var(--accent-text)] ${caseFocus}`}><span aria-hidden="true" className="rotate-180"><Icon name="arrow" size={18} /></span>Back to Work</a>
+        <header className="section-heading mt-(--study-title-gap) mb-(--study-heading-content)!">
           <p className="kicker">Case study</p>
           <div className="min-w-0 wrap-anywhere">
             <h1 id="case-study-title" tabIndex={-1} className="focus-visible:outline-none">{details.title}</h1>
@@ -1220,7 +1204,9 @@ export default function App() {
       else setActiveSection(sections.find((section) => section.getBoundingClientRect().top <= offset + 1)?.id ?? "home");
     };
     const measure = () => {
-      offset = Math.ceil(bar.getBoundingClientRect().bottom) + 16;
+      const bottom = bar.getBoundingClientRect().bottom;
+      root.style.setProperty("--navbar-bottom", `${bottom}px`);
+      offset = Math.ceil(bottom) + 16;
       root.style.setProperty("--nav-offset", `${offset}px`);
       updateActive();
     };
@@ -1235,11 +1221,13 @@ export default function App() {
       window.removeEventListener("scroll", updateActive);
       window.removeEventListener("resize", measure);
       root.style.removeProperty("--nav-offset");
+      root.style.removeProperty("--navbar-bottom");
     };
   }, []);
 
   usePortfolioReveals();
   useMagneticButtons(menuOpen);
+  useInteractionSound();
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -1283,8 +1271,7 @@ export default function App() {
             </a>
           ))}
         </nav>
-        <div className="flex shrink-0 items-center gap-2 max-[900px]:ml-auto max-[680px]:gap-0">
-          <SoundToggle />
+        <div className="flex shrink-0 items-center gap-2 pl-11 max-[900px]:ml-auto max-[680px]:gap-0 max-[680px]:pl-9">
           <a className="button button-small button-outline desktop-resume" data-enhance-button="down" data-interaction-sound="click" href="/sanjeev-ux-resume.docx" download>
             Resume <Icon name="download" size={16} />
           </a>

@@ -226,19 +226,226 @@ export function RtaSummary({ count }: { count: RenderCount }) {
 
 function ResearchAccordion() {
   const [expanded, setExpanded] = useState(false);
+  const [expansionSettled, setExpansionSettled] = useState(false);
+  const [active, setActive] = useState<number | null>(null);
+  const [shown, setShown] = useState(0);
+  const [previous, setPrevious] = useState<number | null>(null);
+  const panel = useRef<HTMLElement>(null);
+  const panelContent = useRef<HTMLDivElement>(null);
+  const incoming = useRef<HTMLDivElement>(null);
+  const outgoing = useRef<HTMLDivElement>(null);
+  const previousHeight = useRef(0);
+  const keyboardOpen = useRef(false);
+  useEffect(() => {
+    if (!expanded) return;
+    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300;
+    const timer = window.setTimeout(() => setExpansionSettled(true), delay);
+    return () => window.clearTimeout(timer);
+  }, [expanded]);
+  const stakeholderSummary = "Business and support teams wanted a simple, self-service flow. Common requests were fine verification, receipts and payment confirmation. Partial payment is supported, and users may identify themselves with different identifiers.";
+  const cells = [
+    ["User interview Q&A", "What helps users trust a fine? Violation details and photo evidence. What confirms payment? An immediate receipt."],
+    ["Stakeholder interviews", stakeholderSummary],
+    ["Empathy map", "Users seek certainty before paying and proof afterward. Anxiety builds when the violation or payable total is unclear."],
+    ["Affinity mapping", "Fine Retrieval, Verification and Trust, Payment Control, Transparency, Post-Payment Confidence."],
+  ];
+  const interviews = [
+    {
+      question: "What are the primary business goals for this service?",
+      responses: ["Increase digital service adoption.", "Encourage self-service payments."],
+      finding: "The flow should be simple and efficient.",
+      decision: "Keep process limited to 3 steps.",
+    },
+    {
+      question: "What are the most common customer support requests?",
+      responses: ["Fine verification queries.", "Receipt requests.", "Payment confirmation questions."],
+      finding: "Users need more visibility and reassurance.",
+      decision: "Detailed fine review and enhanced success screen.",
+    },
+    {
+      question: "Are users allowed to pay selected fines?",
+      responses: ["Yes, partial payment is supported."],
+      finding: "Users need payment flexibility.",
+      decision: "Selectable fine list.",
+    },
+    {
+      question: "Are there any constraints around user identification?",
+      responses: ["Users may search using different identifiers."],
+      finding: "Search should not depend on a single identifier.",
+      decision: "Three search options.",
+    },
+  ];
+  const userInterviews = [
+    { question: "What helps users trust a fine?", responses: ["Violation details and photo evidence."], finding: interviewRows[1][1], decision: interviewRows[1][2] },
+    { question: "What confirms payment?", responses: ["An immediate receipt."], finding: interviewRows[4][1], decision: interviewRows[4][2] },
+    { question: interviewRows[0][0], responses: [interviewRows[0][1]], finding: "Users need flexible retrieval methods.", decision: questions[0][2] },
+    { question: interviewRows[2][0], responses: [interviewRows[2][1]], finding: "Users need control over which fines they pay.", decision: interviewRows[2][2] },
+  ];
+  const empathy = [
+    ["Thinks", ["I hope this is the correct fine.", "I do not want to pay the wrong violation.", "How much do I need to pay in total?", "Can I pay only the fines I want?"]],
+    ["Feels", ["Uncertain before payment.", "Cautious when reviewing fines.", "Relieved after successful payment."]],
+    ["Sees", ["Multiple fines.", "Different payment statuses.", "Violation details.", "Payment amounts."]],
+    ["Does", ["Searches using Emirates ID.", "Reviews details carefully.", "Checks fee breakdown.", "Downloads receipt."]],
+    ["Pains", ["Does not remember fine numbers.", "Unsure whether a fine is valid.", "Confused when multiple fines exist."]],
+    ["Gains", ["Flexible search options.", "Fine verification.", "Transparent payment summary.", "Downloadable receipt."]],
+  ] as const;
+  const takeaways = [
+    ["Verification", "Users need confidence before payment", "Fine verification and review screens"],
+    ["Transparency", "Users need payment transparency", "Detailed fee breakdown screen"],
+    ["Confirmation", "Users need reassurance after payment", "Transaction summary and receipt download"],
+    ["Flexibility", "Users need flexible retrieval methods", "Fine number, Emirates ID and Passport search"],
+  ];
+  const themes = [
+    ["Fine Retrieval", ["Users forget fine numbers.", "Users use Emirates ID.", "Users use Passport.", "Multiple retrieval behaviors observed."], "Retrieval behavior is inconsistent."],
+    ["Verification and Trust", ["Users want proof before payment.", "Users review details multiple times.", "Payment confidence is important."], "Trust decreases before payment commitment."],
+    ["Payment Control", ["Users sometimes pay selected fines.", "Users review payable items carefully.", "Users don't always want to pay everything."], "Users need control over payment decisions."],
+    ["Transparency", ["Users want clear fee information.", "Users want total amount visibility.", "Support tickets arise from payment confusion."], "Payment transparency affects confidence."],
+    ["Post-Payment Confidence", ["Receipt requests are common.", "Users want proof of payment.", "Users need transaction references."], "Users require reassurance after payment."],
+  ] as const;
+
+  useEffect(() => {
+    const target = panel.current;
+    if (!expanded || active === null || !target) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const content = panelContent.current;
+    const options = { duration: reduce ? 0 : 180, easing: "ease-out" };
+    const animations = previous === null ? [] : [
+      incoming.current?.animate([{ opacity: 0 }, { opacity: 1 }], options),
+      outgoing.current?.animate([{ opacity: 1 }, { opacity: 0 }], { ...options, fill: "forwards" }),
+      content?.animate([{ height: `${previousHeight.current}px` }, { height: `${incoming.current?.offsetHeight ?? 0}px` }], { duration: reduce ? 0 : 300, easing: "ease-out" }),
+    ];
+    const scroll = window.setTimeout(() => {
+      const navbarBottom = document.querySelector(".navbar")?.getBoundingClientRect().bottom ?? 0;
+      const rail = document.querySelector<HTMLElement>('[aria-label="Case study process"]');
+      const railHeight = window.innerWidth < 1024 ? (rail?.offsetHeight ?? 0) : 0;
+      if (keyboardOpen.current) target.focus({ preventScroll: true });
+      window.scrollTo({ top: window.scrollY + target.getBoundingClientRect().top - navbarBottom - 24 - railHeight, behavior: reduce ? "instant" : "smooth" });
+    }, reduce ? 0 : 300);
+    return () => {
+      window.clearTimeout(scroll);
+      animations.forEach((animation) => animation?.cancel());
+    };
+  }, [active, expanded, previous]);
+
+  function selectDetails(index: number, fromKeyboard: boolean) {
+    if (index === active) {
+      setActive(null);
+      setPrevious(null);
+      return;
+    }
+    previousHeight.current = panelContent.current?.getBoundingClientRect().height ?? 0;
+    keyboardOpen.current = fromKeyboard;
+    setPrevious(active);
+    setShown(index);
+    setActive(index);
+  }
+
+  const pill = "inline-flex rounded-full bg-[var(--primary)]/15 px-3 py-1 text-sm font-semibold text-[var(--accent-text)]";
+  const blockLabel = "mb-2 text-sm font-semibold uppercase";
+  const detailCard = "min-w-0 rounded-[20px] bg-[#1E1E26] p-7 wrap-anywhere";
+  const list = (items: readonly string[]) => <ul className={`list-disc space-y-1 pl-5 ${supporting}`}>{items.map((item) => <li key={item}>{item}</li>)}</ul>;
+
+  function renderDetails(index: number) {
+    if (index < 2) return (
+      <div className="grid gap-5">
+        {index === 1 && <p className={supporting}>{stakeholderSummary}</p>}
+        <div className="grid auto-rows-fr gap-4 sm:grid-cols-2">
+          {(index === 0 ? userInterviews : interviews).map(({ question, responses, finding, decision }, number) => (
+            <article key={question} className={`${detailCard} grid content-start gap-3`}>
+              <header><span className={pill}>Q{number + 1}</span><h3 className={`mt-(--study-tag-gap) ${title}`}>{question}</h3></header>
+              <div className="rounded-xl bg-[var(--page)] p-3"><h4 className={`${blockLabel} text-[var(--heading)]`}>Sample responses</h4>{list(responses)}</div>
+              <div className="rounded-xl bg-teal-400/8 p-3"><h4 className={`${blockLabel} text-teal-200`}>Finding</h4><p className={supporting}>{finding}</p></div>
+              <div className="rounded-xl bg-[var(--primary)]/12 p-3"><h4 className={`${blockLabel} text-[var(--accent-text)]`}>Design decision</h4><p className={supporting}>{decision}</p></div>
+            </article>
+          ))}
+        </div>
+      </div>
+    );
+    if (index === 2) return (
+      <div className="grid gap-5">
+        <div className="grid gap-3">
+          <p className={supporting}>Mapping Ahmed's thoughts, feelings and actions through the fine payment journey to uncover friction points and design opportunities.</p>
+          <p className={`w-fit ${pill}`}>User: Ahmed, public transport user</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {empathy.map(([label, items]) => (
+            <article key={label} className={detailCard}>
+              <div className={`h-full rounded-xl p-3 ${label === "Pains" ? "bg-orange-300/8" : label === "Gains" ? "bg-emerald-300/8" : "bg-[var(--page)]"}`}>
+                <h3 className={`${blockLabel} ${label === "Pains" ? "text-orange-200" : label === "Gains" ? "text-emerald-200" : "text-[var(--heading)]"}`}>{label}</h3>
+                {list(items)}
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className={`${detailCard} ${body}`}><strong className="text-[var(--heading)]">Strategic outcome:</strong> Ahmed's cautious mindset shows that transparency is the most critical factor for his trust. Evidence-based review and flexible payment directly resolve his main fear of paying the 'wrong violation.'</p>
+        <div className="grid gap-3">
+          <h3 className={title}>Key takeaways</h3>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {takeaways.map(([tag, statement, result], number) => (
+              <article key={tag} className={`${detailCard} grid content-start gap-3`}>
+                <span className={`w-fit ${pill}`}>{String(number + 1).padStart(2, "0")}</span>
+                <h4 className={title}>{tag}</h4>
+                <p className={supporting}>{statement}</p>
+                <p className={supporting}><strong className="text-[var(--heading)]">Led to:</strong> {result}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+    return (
+      <div className="grid gap-5">
+        <p className={supporting}>Five themes emerged from clustering research observations, each revealing a distinct pattern in how users experience the fine payment journey.</p>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {themes.map(([theme, notes, pattern], number) => (
+            <article key={theme} className={`${detailCard} flex flex-col gap-3`}>
+              <span className={`w-fit ${pill}`}>THEME {number + 1}</span>
+              <h3 className={title}>{theme}</h3>
+              <div className="grow"><h4 className={`${blockLabel} text-[var(--heading)]`}>Sticky notes</h4>{list(notes)}</div>
+              <div className="border-t border-white/[0.06] pt-3">
+                <h4 className={`${blockLabel} text-[var(--heading)]`}>Pattern</h4>
+                <p className="text-[15px] leading-relaxed font-semibold text-[var(--accent-text)]">{pattern}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="card-frame bg-[var(--surface)]">
-      <button type="button" aria-expanded={expanded} aria-controls="rta-research" onClick={() => setExpanded(!expanded)} className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 rounded-[var(--card-radius)] p-(--study-card-padding) text-left ${title} ${focus}`}>
+      <button type="button" aria-expanded={expanded} aria-controls="rta-research" onClick={() => { setExpansionSettled(false); setExpanded(!expanded); }} className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 rounded-[var(--card-radius)] p-(--study-card-padding) text-left ${title} ${focus}`}>
         See the full research <span aria-hidden="true" className="text-xl text-[var(--accent-text)]">{expanded ? "−" : "+"}</span>
       </button>
       <div id="rta-research" inert={!expanded} aria-hidden={!expanded} className={`grid motion-safe:transition-[grid-template-rows] motion-safe:duration-300 ${expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-        <div className="min-h-0 overflow-hidden">
-          <dl className="grid gap-(--study-card-gap) px-(--study-card-padding) pb-(--study-card-padding) sm:grid-cols-2">
-            <div><dt className={`study-card-heading ${title}`}>User interview Q&amp;A</dt><dd className={body}>What helps users trust a fine? Violation details and photo evidence. What confirms payment? An immediate receipt.</dd></div>
-            <div><dt className={`study-card-heading ${title}`}>Stakeholder interviews</dt><dd className={body}>[Add stakeholder interview notes and operational constraints.]</dd></div>
-            <div><dt className={`study-card-heading ${title}`}>Empathy map</dt><dd className={body}>Users seek certainty before paying and proof afterward. Anxiety builds when the violation or payable total is unclear.</dd></div>
-            <div><dt className={`study-card-heading ${title}`}>Affinity mapping</dt><dd className={body}>Fine Retrieval, Verification and Trust, Payment Control, Transparency, Post-Payment Confidence.</dd></div>
-          </dl>
+        <div className={`min-h-0 ${expansionSettled ? "" : "overflow-clip"}`}>
+          <div className="grid px-(--study-card-padding) pt-2 pb-(--study-card-padding) sm:grid-cols-2">
+            {cells.map(([label, summary], index) => (
+              <div key={label} style={{ order: index * 2 }} className={`relative flex min-w-0 flex-col items-start p-7 text-left motion-safe:transition-colors motion-safe:duration-200 ${active === index ? "bg-[#8B7CFF]/8 hover:bg-[#8B7CFF]/8" : "hover:bg-white/3"}`}>
+                {index > 0 && <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-white/[0.06] ${index === 1 ? "sm:hidden" : ""}`} />}
+                {index % 2 === 1 && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 hidden w-px bg-white/[0.06] sm:block" />}
+                {active === index && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-[#A5A0FF]" />}
+                <h3 className="text-lg font-semibold text-white" id={`rta-research-topic-${index}`}>{label}</h3>
+                <p className={`mt-(--study-card-copy-gap) ${supporting}`}>{summary}</p>
+                <button type="button" aria-expanded={active === index} aria-controls="rta-research-details" aria-describedby={`rta-research-topic-${index}`} onClick={(event) => selectDetails(index, event.detail === 0)} className={`mt-auto inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm text-sm font-medium text-[#A5A0FF] hover:underline ${focus}`}>
+                  {active === index ? "Hide details" : "View details"}
+                  <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={`motion-safe:transition-transform motion-safe:duration-300 ${active === index ? "-rotate-90" : "rotate-90"}`}><path d="M2.5 8h10m-4-4 4 4-4 4" /></svg>
+                </button>
+              </div>
+            ))}
+            <div style={{ order: shown * 2 + 1 }} className={`grid min-w-0 motion-safe:transition-[grid-template-rows] motion-safe:duration-300 sm:order-last! sm:col-span-2 ${active === null ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}>
+              <div className="min-h-0 overflow-clip">
+                <section ref={panel} id="rta-research-details" aria-labelledby={`rta-research-topic-${shown}`} inert={active === null} aria-hidden={active === null} tabIndex={-1} className={`relative border-t border-white/[0.06] p-8 ${focus}`}>
+                  <span aria-hidden="true" className={`absolute top-0 left-1/2 h-1.5 w-3 -translate-x-1/2 bg-[#A5A0FF] [clip-path:polygon(50%_0,100%_100%,0_100%)] ${shown % 2 === 0 ? "sm:left-1/4" : "sm:left-3/4"}`} />
+                  <div ref={panelContent} className="relative overflow-clip">
+                    {previous !== null && <div key={`previous-${previous}`} ref={outgoing} inert aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0">{renderDetails(previous)}</div>}
+                    <div key={`current-${shown}`} ref={incoming}>{renderDetails(shown)}</div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -509,8 +716,26 @@ export function RtaProcess({ image, count }: { image: RenderImage; count: Render
             <p className={`mt-(--study-card-copy-gap) ${body}`}><strong className="text-[var(--heading)]">{rtaDropOffReduction}% reduction in checkout drop-off</strong></p>
           </div>
           <InfoCards items={[
-            ["What worked", "[Add the decisions that had the strongest impact.]"],
-            ["What I'd do next", "[Add follow-up research, measurements, or improvements.]"],
+            ["What worked", <ul className="list-disc space-y-3 pl-5">
+              <li>Redesigned the Public Transport Fine Payment experience into a <strong>simplified multi-step flow</strong>, improving <strong>search discoverability, payment transparency and user confidence</strong>.</li>
+              <li>In <strong>Search for Fines</strong>, added <strong>Fine Number, Emirates ID and Passport</strong> as clearly visible cards with <strong>radio selection</strong>, so users can find their fines <strong>without remembering a specific fine number</strong>.</li>
+            </ul>],
+            ["What I'd do next", <>
+              <p className={supporting}>Building on this flow, the next phase covers:</p>
+              <ul role="list" className="mt-(--study-list-gap) grid gap-3">
+                {[
+                  ["Bulk payment", "M5 16H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1v1M8 8h12a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Zm-1 4h14"],
+                  ["Installments", "M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm2-2v4m10-4v4M3 10h18"],
+                  ["Refunds", "m8 5-5 5 5 5m-5-5h11a5 5 0 0 1 0 10h-3"],
+                  ["Approvals", "m5 12 4 4L19 6"],
+                ].map(([label, path]) => (
+                  <li key={label} className="flex items-center gap-2.5">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[var(--accent-text)]"><path d={path} /></svg>
+                    <strong>{label}</strong>
+                  </li>
+                ))}
+              </ul>
+            </>],
           ]} />
         </section>
     </ProcessRail>
