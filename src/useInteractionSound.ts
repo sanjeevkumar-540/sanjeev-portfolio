@@ -1,9 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-
-export const SOUND_DEFAULT_ON = false;
-
-const storageKey = "portfolio-interaction-sound";
-const motionQuery = "(prefers-reduced-motion: reduce)";
+import { useEffect } from "react";
 const masterVolume = 0.5;
 const minimumInterval = 80;
 type Sound = "click" | "whoosh" | "close";
@@ -13,16 +8,6 @@ type AudioEngine = {
   lastStart: number;
   noise?: AudioBuffer;
 };
-
-function readChoice() {
-  try {
-    const value = window.localStorage.getItem(storageKey);
-    if (value === "on" || value === "off") return value === "on";
-  } catch {
-    // The toggle still works in memory when storage is blocked.
-  }
-  return null;
-}
 
 function interactionSound(event: MouseEvent): Sound | undefined {
   if (!event.isTrusted || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || !(event.target instanceof Element)) return;
@@ -82,40 +67,23 @@ function play(engine: AudioEngine, sound: Sound) {
 }
 
 export function useInteractionSound() {
-  const [choice, setChoice] = useState(readChoice);
-  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia(motionQuery).matches);
-  const enabled = choice ?? (SOUND_DEFAULT_ON && !reducedMotion);
-  const audio = useRef<AudioEngine | null>(null);
-
   useEffect(() => {
-    const preference = window.matchMedia(motionQuery);
-    const update = () => setReducedMotion(preference.matches);
-    preference.addEventListener("change", update);
-    return () => {
-      preference.removeEventListener("change", update);
-      void audio.current?.context.close().catch(() => {});
-      audio.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (audio.current) audio.current.master.gain.value = enabled ? masterVolume : 0;
-    if (!enabled) return;
+    let audio: AudioEngine | null = null;
     let active = true;
     let resuming = false;
     const onClick = (event: MouseEvent) => {
       const sound = interactionSound(event);
       if (!sound || resuming) return;
       try {
-        if (!audio.current) {
+        if (!audio) {
           if (typeof window.AudioContext !== "function") return;
           const context = new AudioContext();
           const master = context.createGain();
           master.gain.value = masterVolume;
           master.connect(context.destination);
-          audio.current = { context, master, lastStart: -Infinity };
+          audio = { context, master, lastStart: -Infinity };
         }
-        const engine = audio.current;
+        const engine = audio;
         if (performance.now() - engine.lastStart < minimumInterval) return;
         if (engine.context.state === "running") {
           play(engine, sound);
@@ -133,18 +101,7 @@ export function useInteractionSound() {
     return () => {
       active = false;
       document.removeEventListener("click", onClick, true);
+      void audio?.context.close().catch(() => {});
     };
-  }, [enabled]);
-
-  function toggle() {
-    const next = !enabled;
-    setChoice(next);
-    try {
-      window.localStorage.setItem(storageKey, next ? "on" : "off");
-    } catch {
-      // React state retains the choice for the current visit.
-    }
-  }
-
-  return { enabled, toggle };
+  }, []);
 }
