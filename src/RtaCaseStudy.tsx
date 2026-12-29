@@ -10,10 +10,10 @@ export const rtaStudy = {
   description: "Redesigned the public transport fine payment journey into a simple, transparent 3-step flow.",
   subtitle: "Redesigned the Public Transport Fine Payment experience, improving search discoverability, payment transparency and user confidence through a simplified multi-step flow.",
   summary: [
-    ["Role", "Lead Product Designer"],
+    ["Role", "Lead Product / UX Designer"],
     ["Timeline", "4 months (Q3 2026)"],
-    ["Tools", "Figma, Make, After Effects"],
-    ["Team", "[add team]"],
+    ["Tools", "Figma, Figjam, Gen AI"],
+    ["Team", "Product Owner · Business Analyst · UX · Development · QA"],
   ],
 };
 
@@ -32,6 +32,7 @@ export const rtaImages: CaseStudyImage[] = ([
 ] as const).map(([id, alt, caption]) => ({
   id, number: id.slice(-2), alt, caption,
   src: id === "image-01" ? assetPath("/assets/dubai-rta/image-01-final-screens.png")
+    : id === "image-02" ? assetPath("/assets/dubai-rta/image-02-journey-map.png")
     : id === "image-03" ? assetPath("/assets/dubai-rta/image-03-user-flow.png")
     : id === "image-04" ? assetPath("/assets/dubai-rta/IA-finepayment.png")
     : id === "image-05" ? assetPath("/assets/dubai-rta/image-05-search.png")
@@ -102,7 +103,7 @@ const accessibility = [
   "Error messages tied to inputs", "Disabled buttons that communicate the needed action", "Readable typography and spacing",
 ];
 
-const impactMeasurement = "[one line: compared drop-off in the previous payment flow vs. the redesigned flow, over what period, from which data source]";
+const impactMeasurement = "A 20% relative reduction in payment task drop-off was observed by comparing task completion rates between the existing and redesigned payment flows across two usability testing sessions involving 20 participants.";
 const impactRows = [
   ["Users forgot fine numbers and used different identifiers", "Search by Fine Number, Emirates ID or Passport (48% of survey respondents preferred Emirates ID, 31% Fine Number, 21% Passport)", "Removed the first dead end, where users could not start"],
   ["72% wanted violation details and 61% wanted photo evidence before paying", "Full violation details and a View Image modal", "Reduced hesitation about paying the wrong fine"],
@@ -111,7 +112,7 @@ const impactRows = [
   ["84% wanted a receipt immediately", "Success screen with Download Receipt", "Gave closure and reduced support requests"],
 ];
 const impactValidation = [
-  ["6", "participants completed the journey independently"],
+  ["15", "participants completed the journey independently"],
   ["3 of 3", "A/B comparisons favored the redesigned version"],
   ["7/7", "accessibility criteria passed"],
 ] as const;
@@ -175,7 +176,7 @@ export function RtaSummary({ count }: { count: RenderCount }) {
   const metrics = [
     { value: 3, label: "Steps", detail: "Search, Review and Select, Confirm and Pay" },
     { value: rtaDropOffReduction, suffix: "%" as const, label: "Lower checkout drop-off", highlighted: true },
-    { value: 6, label: "Usability participants" },
+    { value: 20, label: "Usability participants" },
     { value: 7, suffix: "/7" as const, label: "Accessibility criteria passed" },
   ];
   const survey = [
@@ -225,7 +226,7 @@ export function RtaSummary({ count }: { count: RenderCount }) {
 }
 
 function ResearchAccordion() {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const [expansionSettled, setExpansionSettled] = useState(false);
   const [active, setActive] = useState<number | null>(null);
   const [shown, setShown] = useState(0);
