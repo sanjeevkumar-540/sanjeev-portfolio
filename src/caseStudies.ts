@@ -21,7 +21,15 @@ export const docWriterImages: CaseStudyImage[] = [
 ].map(([id, alt, caption, captionLead]) => ({
   id,
   number: id.slice(0, 2),
-  src: id === "05-document-library" ? assetPath("/assets/docwriter/05-document-library.png") : null,
+  src: id === "01-hero-screens" ? assetPath("/assets/docwriter/01-hero-screens.png")
+    : id === "02-current-workflow-loop" ? assetPath("/assets/docwriter/02-current-workflow-loop.png")
+    : id === "03-information-architecture" ? assetPath("/assets/docwriter/03-information-architecture.png")
+    : id === "04-user-flow" ? assetPath("/assets/docwriter/04-user-flow.png")  
+    : id === "05-document-library" ? assetPath("/assets/docwriter/05-document-library.png")
+    : id === "06-preview-configuration" ? assetPath("/assets/docwriter/06-preview-configuration.png")
+    : id === "07-preview-repository" ? assetPath("/assets/docwriter/07-preview-repository.png")
+    : id === "08-document-review-pdf" ? assetPath("/assets/docwriter/08-document-review-pdf.png")
+    : null,
   alt,
   caption,
   captionLead,
