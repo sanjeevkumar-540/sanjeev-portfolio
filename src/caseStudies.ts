@@ -1,3 +1,5 @@
+import { assetPath } from "./utils/assetPath";
+
 export type CaseStudyImage = {
   id: string;
   number: string;
@@ -16,7 +18,14 @@ export const docWriterImages: CaseStudyImage[] = [
   ["06-preview-configuration", "Preview Configuration", "Configure a preview without leaving the library."],
   ["07-preview-repository", "Preview Repository", "Find and revisit generated outputs."],
   ["08-document-review-pdf", "Document Review", "Verify the generated PDF before publishing."],
-].map(([id, alt, caption, captionLead]) => ({ id, number: id.slice(0, 2), src: null, alt, caption, captionLead }));
+].map(([id, alt, caption, captionLead]) => ({
+  id,
+  number: id.slice(0, 2),
+  src: id === "05-document-library" ? assetPath("/assets/docwriter/05-document-library.png") : null,
+  alt,
+  caption,
+  captionLead,
+}));
 
 export const rtaDropOffReduction = 20;
 export const docWriterProcessingReduction = 40;
