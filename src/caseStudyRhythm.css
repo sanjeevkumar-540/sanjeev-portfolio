@@ -106,3 +106,19 @@
 [data-case-study] .study-blocks > .study-callout + * {
   margin-block-start: max(0px, calc(var(--study-callout-gap) - var(--study-block-gap)));
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-case-study] .study-image.reveal-enter:not(:focus-within) {
+    animation-duration: .4s;
+  }
+  .study-image-loading {
+    background-image: linear-gradient(110deg, transparent 43%, rgb(255 255 255 / .035) 50%, transparent 57%);
+    background-size: 240% 100%;
+    animation: study-image-shimmer 2s linear infinite;
+  }
+}
+
+@keyframes study-image-shimmer {
+  from { background-position: 110% 0; }
+  to { background-position: -60% 0; }
+}
