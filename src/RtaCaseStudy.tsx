@@ -2,7 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { rtaDropOffReduction } from "./caseStudies";
 import type { CaseStudyImage } from "./caseStudies";
-import { assetPath } from './utils/assetPath';
+import rtaHero from "./assets/case-studies/dubai-rta/image-01-final-screens.webp";
+import rtaJourney from "./assets/case-studies/dubai-rta/image-02-journey-map.webp";
+import rtaFlow from "./assets/case-studies/dubai-rta/image-03-user-flow.webp";
+import rtaArchitecture from "./assets/case-studies/dubai-rta/IA-finepayment.webp";
+import rtaSearch from "./assets/case-studies/dubai-rta/image-05-search.webp";
+import rtaReview from "./assets/case-studies/dubai-rta/image-06-review-select.webp";
+import rtaConfirm from "./assets/case-studies/dubai-rta/image-07-confirm-pay.webp";
+import rtaSuccess from "./assets/case-studies/dubai-rta/image-08-payment-success.webp";
+import rtaEvidence from "./assets/case-studies/dubai-rta/image-09-fine-evidence.webp";
+import rtaWireframe from "./assets/case-studies/dubai-rta/image-10-before-wireframe.webp";
+import rtaFinalUi from "./assets/case-studies/dubai-rta/image-11-after-final-ui.webp";
 
 export const rtaStudy = {
   title: "Improving Fines Payment, Dubai RTA",
@@ -18,31 +28,19 @@ export const rtaStudy = {
 };
 
 export const rtaImages: CaseStudyImage[] = ([
-  ["image-01", "Final screens", "The three steps of the redesigned fine payment journey."],
-  ["image-02", "Journey map", "Fine verification was the point of highest anxiety."],
-  ["image-03", "User flow diagram", "Flexible search methods converge on a single guided payment flow."],
-  ["image-04", "Information architecture", "Search for fines → Review and select → Confirm and pay → Payment result"],
-  ["image-05", "Search", "Search cards make the available identifiers explicit."],
-  ["image-06", "Review and Select", "Users choose which fines to pay and verify the details."],
-  ["image-07", "Confirm and Pay", "The itemized total is visible before users commit."],
-  ["image-08", "Payment Success", "Transaction details and a receipt provide immediate confirmation."],
-  ["image-09", "Fine Evidence", "Photographic evidence can be reviewed without leaving the flow."],
-  ["image-10", "Before · Wireframe", "The wireframe establishes the order of information and actions."],
-  ["image-11", "After · Final UI", "The final UI emphasizes verification and the next action."],
-] as const).map(([id, alt, caption]) => ({
-  id, number: id.slice(-2), alt, caption,
-  src: id === "image-01" ? assetPath("/assets/dubai-rta/image-01-final-screens.png")
-    : id === "image-02" ? assetPath("/assets/dubai-rta/image-02-journey-map.png")
-    : id === "image-03" ? assetPath("/assets/dubai-rta/image-03-user-flow.png")
-    : id === "image-04" ? assetPath("/assets/dubai-rta/IA-finepayment.png")
-    : id === "image-05" ? assetPath("/assets/dubai-rta/image-05-search.png")
-    : id === "image-06" ? assetPath("/assets/dubai-rta/image-06-review-select.png")
-    : id === "image-07" ? assetPath("/assets/dubai-rta/image-07-confirm-pay.png")
-    : id === "image-08" ? assetPath("/assets/dubai-rta/image-08-payment-success.png")
-    : id === "image-09" ? assetPath("/assets/dubai-rta/image-09-fine-evidence.png")
-    : id === "image-10" ? assetPath("/assets/dubai-rta/image-10-before-wireframe.png")
-    : id === "image-11" ? assetPath("/assets/dubai-rta/image-11-after-final-ui.png")
-    : null,
+  ["image-01", "Final screens", "The three steps of the redesigned fine payment journey.", rtaHero, 1600, 900],
+  ["image-02", "Journey map", "Fine verification was the point of highest anxiety.", rtaJourney, 1340, 818],
+  ["image-03", "User flow diagram", "Flexible search methods converge on a single guided payment flow.", rtaFlow, 1500, 1300],
+  ["image-04", "Information architecture", "Search for fines → Review and select → Confirm and pay → Payment result", rtaArchitecture, 1500, 1300],
+  ["image-05", "Search", "Search cards make the available identifiers explicit.", rtaSearch, 1600, 997],
+  ["image-06", "Review and Select", "Users choose which fines to pay and verify the details.", rtaReview, 1400, 1961],
+  ["image-07", "Confirm and Pay", "The itemized total is visible before users commit.", rtaConfirm, 1200, 2200],
+  ["image-08", "Payment Success", "Transaction details and a receipt provide immediate confirmation.", rtaSuccess, 1600, 533],
+  ["image-09", "Fine Evidence", "Photographic evidence can be reviewed without leaving the flow.", rtaEvidence, 1600, 933],
+  ["image-10", "Before · Wireframe", "The wireframe establishes the order of information and actions.", rtaWireframe, 1536, 1024],
+  ["image-11", "After · Final UI", "The final UI emphasizes verification and the next action.", rtaFinalUi, 2160, 1101],
+] as const).map(([id, alt, caption, src, width, height]) => ({
+  id, number: id.slice(-2), alt, caption, src, width, height,
 }));
 
 const stages = [

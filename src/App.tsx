@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, RefObject } from "react";
+import { preload } from "react-dom";
 import image6 from "@/imports/Image__6_.jpg";
 import googleLogo from "@/imports/material-icon-theme_google1.png";
 import { caseStudies } from "./caseStudies";
@@ -477,7 +478,9 @@ function usePortfolioReveals(scope?: RefObject<HTMLElement | null>) {
     if (!motion.matches) {
       groups?.forEach((group) => {
         group.querySelectorAll<HTMLElement>(".reveal").forEach((element, index) => {
-          const delay = Math.min(index * 80, 600);
+          const studyImage = element.classList.contains("study-image");
+          if (studyImage && delays.has(element)) return;
+          const delay = studyImage ? 0 : Math.min(index * 80, 600);
           delays.set(element, delay);
           element.style.setProperty("--reveal-delay", `${delay}ms`);
           pending.add(element);
@@ -911,51 +914,105 @@ function useCaseStudyRoute() {
   return { study, open, leave };
 }
 
-function StudyImage({ slot, mode = "gallery", sizing, placeholderSizing = "", enlargeHint, onImageLoad }: {
+const studyImageRequests = new Map<string, Promise<void>>();
+
+function prefetchStudyImage(src: string) {
+  const queued = studyImageRequests.get(src);
+  if (queued) return queued;
+  const request = new Promise<void>((resolve) => {
+    const image = new Image();
+    image.fetchPriority = "low";
+    image.onload = () => { resolve(); };
+    image.onerror = () => { resolve(); };
+    image.src = src;
+  });
+  studyImageRequests.set(src, request);
+  return request;
+}
+
+function StudyImage({ slot, mode = "gallery", sizing, maxHeight, eager, hero, enlargeHint, onImageLoad }: {
   slot: CaseStudyImage;
   mode?: "cover" | "gallery" | "lightbox";
   sizing?: string;
-  placeholderSizing?: string;
+  maxHeight?: number;
+  eager?: boolean;
+  hero?: boolean;
   enlargeHint?: boolean;
   onImageLoad?: (image: HTMLImageElement) => void;
 }) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const placeholder = (
-    <div className={`${sizing ? `aspect-video w-full ${placeholderSizing}` : "absolute inset-0"} grid place-content-center gap-2 bg-[radial-gradient(ellipse_at_top_right,var(--surface),var(--page)_75%)] px-3 text-center`}>
-      <span className="text-4xl font-semibold tracking-tight text-[var(--accent-text)] tabular-nums" aria-hidden="true">{slot.number}</span>
-      <span className="text-sm font-medium text-[var(--muted)]">{failed ? "Image unavailable" : mode === "cover" ? "Cover image placeholder" : `Upload image ${slot.number}`}</span>
-    </div>
-  );
-  return slot.src && !failed ? (
+  const imageRef = useRef<HTMLImageElement>(null);
+  const gallery = mode === "gallery";
+  const ratio = `${slot.width} / ${slot.height}`;
+  const immediate = eager || mode === "lightbox";
+
+  useEffect(() => {
+    const img = imageRef.current;
+    if (!img || !gallery || immediate || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      img.loading = "eager";
+      observer.disconnect();
+    }, { rootMargin: "800px 0px" });
+    observer.observe(img);
+    return () => observer.disconnect();
+  }, [gallery, immediate, slot.src]);
+
+  return (
     <>
-      {sizing && !loaded && placeholder}
-      <img
-        className={sizing
-          ? (loaded ? sizing : "absolute inset-0 h-full w-full object-contain opacity-0")
-          : `absolute inset-0 h-full w-full ${mode === "cover" ? "object-cover" : "object-contain"}`}
+    <div
+      className={gallery ? "relative mx-auto w-full" : sizing ? "relative w-full" : "absolute inset-0"}
+      style={gallery ? { aspectRatio: ratio, maxWidth: maxHeight ? maxHeight * slot.width / slot.height : undefined } : sizing && !slot.src ? { aspectRatio: ratio, maxHeight: "100cqh" } : undefined}
+    >
+      {(!loaded || failed) && <div aria-hidden="true" className={`absolute inset-0 bg-[var(--page)]${slot.src && !failed ? " study-image-loading" : ""}`} />}
+      {slot.src && <img
+        ref={imageRef}
+        className={`${sizing ?? (gallery ? "relative block h-auto w-full object-contain" : `absolute inset-0 h-full w-full ${mode === "cover" ? "object-cover" : "object-contain"}`)}${failed ? " invisible" : ""}`}
+        style={gallery ? { aspectRatio: ratio } : undefined}
         src={slot.src}
         alt={slot.alt}
-        loading={!sizing && mode === "lightbox" ? "eager" : "lazy"}
+        width={slot.width}
+        height={slot.height}
+        loading={immediate ? "eager" : "lazy"}
+        fetchPriority={hero ? "high" : undefined}
         decoding="async"
-        onLoad={(event) => { if (sizing) setLoaded(true); onImageLoad?.(event.currentTarget); }}
+        onLoad={(event) => { setLoaded(true); onImageLoad?.(event.currentTarget); }}
         onError={() => setFailed(true)}
-      />
-      {loaded && enlargeHint && <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-full bg-[var(--page)] px-3 py-1 text-sm font-medium text-[var(--text)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">Click to enlarge</span>}
+      />}
+    </div>
+    {loaded && enlargeHint && <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-full bg-[var(--page)] px-3 py-1 text-sm font-medium text-[var(--text)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">Click to enlarge</span>}
     </>
-  ) : placeholder;
+  );
 }
 
 function FeaturedStudies({ open }: { open: OpenStudy }) {
+  const cards = useRef<HTMLDivElement>(null);
+  function warmStudy(id: string) {
+    const images = id === "case-study-1" ? rtaImages : caseStudies[1].images;
+    images.slice(0, 4).forEach(({ src }) => { if (src) void prefetchStudyImage(src); });
+  }
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        warmStudy((entry.target as HTMLElement).dataset.studyCard ?? "");
+        observer.unobserve(entry.target);
+      }
+    });
+    cards.current?.querySelectorAll("[data-study-card]").forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, []);
   return (
     <div className="mt-[var(--section-group-gap)] [&_.kicker]:text-xs">
       <SectionTitle kicker="Featured case studies" title="Selected work, in depth." />
-      <div className="grid auto-rows-fr gap-5 min-[681px]:grid-cols-2">
+      <div ref={cards} className="grid auto-rows-fr gap-5 min-[681px]:grid-cols-2">
         {caseStudies.map((study) => {
           const isRta = study.id === "case-study-1";
           const cover = isRta ? rtaImages[0] : study.images[0];
           return <div key={study.id} className="reveal min-w-0">
-            <a href={`#${study.id}`} onClick={(event) => open(event, study)} data-spotlight data-interaction-sound="whoosh" className={`card-frame group flex h-full min-h-[420px] flex-col bg-[var(--surface)] shadow-[var(--surface-shadow)] motion-safe:transition-[translate,border-color]! motion-safe:duration-300! before:z-1! motion-safe:hover:-translate-y-[4px] ${caseFocus}`}>
+            <a href={`#${study.id}`} onClick={(event) => open(event, study)} onPointerEnter={() => warmStudy(study.id)} onFocus={() => warmStudy(study.id)} data-study-card={study.id} data-spotlight data-interaction-sound="whoosh" className={`card-frame group flex h-full min-h-[420px] flex-col bg-[var(--surface)] shadow-[var(--surface-shadow)] motion-safe:transition-[translate,border-color]! motion-safe:duration-300! before:z-1! motion-safe:hover:-translate-y-[4px] ${caseFocus}`}>
               <div aria-hidden="true" className="relative aspect-video min-h-48 shrink-0 overflow-hidden rounded-t-[calc(var(--card-radius)-1px)] bg-[var(--page)]">
                 <div className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"><StudyImage slot={cover} mode="cover" /></div>
                 <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[var(--primary)]/10" />
@@ -1003,8 +1060,7 @@ function AdaptiveLightboxImage({ slot }: { slot: CaseStudyImage }) {
   const viewer = <StudyImage
     slot={slot}
     mode="lightbox"
-    sizing={`mx-auto h-auto w-auto! max-w-full object-contain ${expanded ? "" : "max-h-[100cqh]"}`}
-    placeholderSizing="mx-auto max-w-[177.778cqh]"
+    sizing={`relative mx-auto block h-auto w-auto! max-w-full object-contain ${expanded ? "" : "max-h-[100cqh]"}`}
     onImageLoad={(asset) => { image.current = asset; measure(); }}
   />;
 
@@ -1108,6 +1164,24 @@ function CaseStudyPage({ study, open, back }: { study: CaseStudy; open: OpenStud
   const isRta = study.id === "case-study-1";
   const details = isRta ? rtaStudy : docWriterStudy;
   const images = isRta ? rtaImages : study.images;
+  const hero = images[0].src;
+  if (hero) preload(hero, { as: "image", fetchPriority: "high" });
+  useEffect(() => {
+    let cancelled = false;
+    const warm = async () => {
+      for (const { src } of images.slice(1)) {
+        if (cancelled) break;
+        if (src) await prefetchStudyImage(src);
+      }
+    };
+    const idle = typeof window.requestIdleCallback === "function";
+    const task = idle ? window.requestIdleCallback(() => { void warm(); }, { timeout: 1000 }) : window.setTimeout(() => { void warm(); }, 1000);
+    return () => {
+      cancelled = true;
+      if (idle) window.cancelIdleCallback(task);
+      else window.clearTimeout(task);
+    };
+  }, [images]);
   const renderImage = (index: number) => {
     const slot = images[index];
     const isTallScreen = slot.id === "image-06" || slot.id === "image-07";
@@ -1115,16 +1189,13 @@ function CaseStudyPage({ study, open, back }: { study: CaseStudy; open: OpenStud
     const maxHeight = !isRta || isTallScreen ? 720 : isDiagram ? 820 : undefined;
     return (
       <figure id={isRta ? undefined : slot.id} className="study-image reveal min-w-0">
-        <button type="button" onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); setSelected(index); }} data-spotlight data-interaction-sound="whoosh" aria-label={`Open image: ${slot.alt}`} className={`card-frame group relative block w-full cursor-pointer overflow-hidden rounded-2xl! bg-[var(--surface)] p-(--study-image-padding) before:z-1! ${caseFocus}`}>
+        <button type="button" disabled={!slot.src} onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); setSelected(index); }} data-spotlight data-interaction-sound="whoosh" aria-label={`Open image: ${slot.alt}`} className={`card-frame group relative block w-full cursor-pointer overflow-hidden rounded-2xl! bg-[var(--surface)] p-(--study-image-padding) before:z-1! disabled:cursor-default ${caseFocus}`}>
           <StudyImage
             slot={slot}
-            sizing="mx-auto h-auto w-full max-w-[min(100%,var(--rta-image-width,100%))] object-contain"
+            hero={index === 0}
+            eager={index < 3}
+            maxHeight={maxHeight}
             enlargeHint={!isRta || isTallScreen}
-            onImageLoad={maxHeight ? (image) => {
-              if (image.naturalHeight) {
-                image.style.setProperty("--rta-image-width", `${maxHeight * image.naturalWidth / image.naturalHeight}px`);
-              }
-            } : undefined}
           />
         </button>
         <figcaption className="study-muted mt-(--study-caption-gap) w-full"><strong className="text-[var(--heading)]">{slot.captionLead ?? `${slot.alt}.`}</strong> {slot.caption}</figcaption>
