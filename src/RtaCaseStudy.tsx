@@ -35,7 +35,7 @@ export const rtaImages: CaseStudyImage[] = ([
   ["image-05", "Search", "Search cards make the available identifiers explicit.", rtaSearch, 1600, 997],
   ["image-06", "Review and Select", "Users choose which fines to pay and verify the details.", rtaReview, 1400, 1961],
   ["image-07", "Confirm and Pay", "The itemized total is visible before users commit.", rtaConfirm, 1200, 2200],
-  ["image-08", "Payment Success", "Transaction details and a receipt provide immediate confirmation.", rtaSuccess, 1600, 533],
+  ["image-08", "Payment Success", "Transaction details and a receipt provide immediate confirmation.", rtaSuccess, 1600, 977],
   ["image-09", "Fine Evidence", "Photographic evidence can be reviewed without leaving the flow.", rtaEvidence, 1600, 933],
   ["image-10", "Before · Wireframe", "The wireframe establishes the order of information and actions.", rtaWireframe, 1536, 1024],
   ["image-11", "After · Final UI", "The final UI emphasizes verification and the next action.", rtaFinalUi, 2160, 1101],

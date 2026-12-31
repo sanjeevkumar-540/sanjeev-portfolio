@@ -1,3 +1,7 @@
+import heroScreens from "./assets/case-studies/docwriter/05-document-library.webp";
+import currentWorkflowLoop from "./assets/case-studies/docwriter/05-document-library.webp";
+import informationArchitecture from "./assets/case-studies/docwriter/05-document-library.webp";
+import userFlow from "./assets/case-studies/docwriter/05-document-library.webp";
 import documentLibrary from "./assets/case-studies/docwriter/05-document-library.webp";
 import previewConfiguration from "./assets/case-studies/docwriter/06-preview-configuration.webp";
 import previewRepository from "./assets/case-studies/docwriter/07-preview-repository.webp";
@@ -15,10 +19,10 @@ export type CaseStudyImage = {
 };
 
 const docWriterSources = [
-  [1600, 900, null],
-  [1320, 462, null],
-  [1280, 700, null],
-  [1260, 755, null],
+  [1600, 946, heroScreens],
+  [1320, 462, currentWorkflowLoop],
+  [1280, 700, informationArchitecture],
+  [1260, 755, userFlow],
   [1920, 946, documentLibrary],
   [1920, 946, previewConfiguration],
   [1920, 946, previewRepository],
