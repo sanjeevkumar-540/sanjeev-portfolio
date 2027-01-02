@@ -24,9 +24,9 @@ export const docWriterResponsibilities = [
 ];
 
 const summary = [
-  ["The problem", "In the legacy flow, documents were generated through DocuSign, so every change meant repeating the process from the document inputs, and users spent most of their effort validating outputs and checking variable mappings before publishing."],
+  ["The problem", "In the legacy flow, users viewed generated documents in DocuSign. Every change meant restarting from the document inputs, and users spent most of their effort validating outputs and checking variable mappings before publishing."],
   ["What I did", "Reframed the problem from creating documents to validating them, and designed one connected workflow: Document Library, Preview Configuration, Preview Repository and embedded PDF review, with standard inputs, direct PDF generation and instant previews."],
-  ["The result", `${docWriterProcessingReduction}% reduction in document processing time. No DocuSign dependency, standard inputs from the start, and instant preview of changes let users validate and publish with confidence.`],
+  ["The result", `${docWriterProcessingReduction}% reduction in document processing time. With standard inputs available from the start, users can generate and view PDFs directly in DocWriter, preview changes instantly, and validate and publish with confidence.`],
 ];
 
 const metrics = [
@@ -133,7 +133,7 @@ const validation = [
 
 const impactDrivers = [
   ["Standard inputs available from the start", "No need to re-enter document inputs for each document."],
-  ["No DocuSign dependency", "Documents generate directly as PDFs, with no external platform in the loop."],
+  ["Direct PDF generation and viewing in DocWriter", "no separate DocuSign step to see the output"],
   ["Instant preview of changes", "One change no longer means repeating the whole process."],
   ["Real-time value checking in the preview", "Errors are caught before publishing."],
   ["Embedded PDF review", "Review happens inside the platform, with no download-and-open step."],
@@ -160,7 +160,7 @@ function Impact({ count }: { count: RenderCount }) {
       <h3 className={title}>Before and after</h3>
       <article data-spotlight className={`${surface} reveal`}>
         <h4 className="w-fit rounded-full border border-rose-300/25 bg-rose-300/8 px-3 py-1 text-sm font-semibold text-rose-200">BEFORE · Legacy payment management</h4>
-        <p className={`mt-(--study-tag-gap) ${body}`}>Documents were generated through DocuSign, so values came from that platform. To check a single change, users had to repeat the entire process starting from the document inputs.</p>
+        <p className={`mt-(--study-tag-gap) ${body}`}>Users viewed generated documents in DocuSign. To check a single change, they had to repeat the entire process starting from the document inputs.</p>
       </article>
       <div className="flex items-center justify-center gap-2">
         <span aria-hidden="true" className="text-lg text-[var(--muted)]">↓</span>
@@ -168,7 +168,7 @@ function Impact({ count }: { count: RenderCount }) {
       </div>
       <article data-spotlight className={`${surface} reveal`}>
         <h4 className={limePill}>AFTER · DocWriter</h4>
-        <p className={`mt-(--study-tag-gap) ${body}`}>Standard inputs are available from the start, with no DocuSign dependency. A PDF is generated directly, and changes appear instantly in the preview.</p>
+        <p className={`mt-(--study-tag-gap) ${body}`}>Standard inputs are available from the start. Users generate and view PDFs directly in DocWriter, where changes appear instantly in the preview.</p>
       </article>
     </div>
     <div className="grid gap-(--study-subheading-gap)">
@@ -212,7 +212,7 @@ export function DocWriterProcess({ image, count }: { image: (index: number) => R
     <section aria-labelledby="docwriter-overview" data-ends-with-image="" className="study-blocks grid gap-(--study-block-gap)">
       <h2 id="docwriter-overview" className="text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">Overview</h2>
       <InfoCards reveal items={[
-        ["The challenge", "Textura TPM supports construction payment workflows where invoices and lien waivers must be generated, reviewed and published accurately. In the legacy flow, documents were generated through DocuSign, so values came from that platform and every change meant repeating the process from the document inputs. Validating the generated output before publishing had become the bottleneck."],
+        ["The challenge", "Textura TPM supports construction payment workflows where invoices and lien waivers must be generated, reviewed and published accurately. In the legacy flow, users viewed the generated output in DocuSign. Every change meant restarting from the document inputs. Validating the generated output before publishing had become the bottleneck."],
         ["The objective", "Design a centralized document validation experience that streamlines review and publishing while improving confidence in document accuracy."],
       ]} />
       {image(0)}
