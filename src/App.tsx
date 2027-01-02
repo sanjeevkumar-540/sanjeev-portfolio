@@ -1343,7 +1343,7 @@ export default function App() {
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-2 pl-11 max-[900px]:ml-auto max-[680px]:gap-0 max-[680px]:pl-9">
-          <a className="button button-small button-outline desktop-resume" data-enhance-button="down" data-interaction-sound="click" href="/sanjeev-ux-resume.docx" download>
+          <a className="button button-small button-outline desktop-resume" data-enhance-button="down" data-interaction-sound="click" href={`${import.meta.env.BASE_URL}sanjeev-ux-resume.docx`} download>
             Resume <Icon name="download" size={16} />
           </a>
           <button className="menu-button min-[681px]:ml-4" onClick={() => setMenuOpen(true)} aria-label="Open menu">
@@ -1368,7 +1368,7 @@ export default function App() {
               }}><span>0{index + 1}</span>{label}</a>
             ))}
           </nav>
-          <a className="button button-primary" data-enhance-button="down" data-interaction-sound="click" href="/sanjeev-ux-resume.docx" download>Download resume <Icon name="download" /></a>
+          <a className="button button-primary" data-enhance-button="down" data-interaction-sound="click" href={`${import.meta.env.BASE_URL}sanjeev-ux-resume.docx`} download>Download resume <Icon name="download" /></a>
         </div>
       )}
 
@@ -1396,7 +1396,7 @@ export default function App() {
             </div>
             <div className="hero-actions reveal @container mt-8! flex-row! flex-wrap items-center! gap-3!">
               <button className="button button-primary min-h-14! w-full! @min-[365px]:w-auto!" data-enhance-button="right" data-interaction-sound="click" onClick={() => scrollTo("work")}>View my work <Icon name="arrow" /></button>
-              <a className="button hero-resume min-h-14! w-full! @min-[365px]:w-auto!" data-enhance-button="down" data-interaction-sound="click" href="/sanjeev-ux-resume.docx" download>Download resume <Icon name="download" size={17} /></a>
+              <a className="button hero-resume min-h-14! w-full! @min-[365px]:w-auto!" data-enhance-button="down" data-interaction-sound="click" href={`${import.meta.env.BASE_URL}sanjeev-ux-resume.docx`} download>Download resume <Icon name="download" size={17} /></a>
             </div>
           </div>
           <div className="hero-visual reveal">
