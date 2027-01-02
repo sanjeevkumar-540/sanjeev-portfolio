@@ -25,7 +25,7 @@ export const docWriterResponsibilities = [
 
 const summary = [
   ["The problem", "In the legacy flow, users viewed generated documents in DocuSign. Every change meant restarting from the document inputs, and users spent most of their effort validating outputs and checking variable mappings before publishing."],
-  ["What I did", "Reframed the problem from creating documents to validating them, and designed one connected workflow: Document Library, Preview Configuration, Preview Repository and embedded PDF review, with standard inputs, direct PDF generation and instant previews."],
+  ["What I did", "Analyzed existing research data with the Product and TPM Business teams, reframed the problem from creating documents to validating them, and designed DocWriter, a dedicated tool that separates generation, review and validation from the legacy application, as one connected workflow."],
   ["The result", `${docWriterProcessingReduction}% reduction in document processing time. With standard inputs available from the start, users can generate and view PDFs directly in DocWriter, preview changes instantly, and validate and publish with confidence.`],
 ];
 
@@ -213,12 +213,12 @@ export function DocWriterProcess({ image, count }: { image: (index: number) => R
       <h2 id="docwriter-overview" className="text-3xl font-bold tracking-tight text-[var(--heading)] sm:text-4xl">Overview</h2>
       <InfoCards reveal items={[
         ["The challenge", "Textura TPM supports construction payment workflows where invoices and lien waivers must be generated, reviewed and published accurately. In the legacy flow, users viewed the generated output in DocuSign. Every change meant restarting from the document inputs. Validating the generated output before publishing had become the bottleneck."],
-        ["The objective", "Design a centralized document validation experience that streamlines review and publishing while improving confidence in document accuracy."],
+        ["The objective", "Design a centralized document validation experience that streamlines review and publishing while improving confidence in document accuracy. DocWriter separates document generation, review and validation from the main legacy application."],
       ]} />
       {image(0)}
     </section>
 
-    <Stage {...stageProps} index={0} intro="I started with the business and the people who review these documents." endsWithImage>
+    <Stage {...stageProps} index={0} intro="I started with the research data we already had." endsWithImage>
       <div className="grid gap-3">
         <h3 className={title}>Stakeholder concerns</h3>
         <p className={body}>Discussions with the Product and TPM Business teams surfaced four concerns.</p>
@@ -227,7 +227,7 @@ export function DocWriterProcess({ image, count }: { image: (index: number) => R
       <div className={surface}>
         <h3 className={title}>Primary user goals</h3>
         <ul className="mt-3 flex flex-wrap gap-2">{goals.map((goal) => <li key={goal} className={chip}>{goal}</li>)}</ul>
-        <p className={`mt-(--study-paragraph-gap) ${supporting}`}>[Add research method and number of people spoken to.]</p>
+        <p className={`mt-(--study-paragraph-gap) ${supporting}`}>Textura TPM is an existing product, so I started with the research data already available and worked with the Product and TPM Business teams to analyze how General Contractors and Subcontractors review generated documents before publishing. The analysis showed where validation effort and delays built up, and led to designing DocWriter as a separate tool that takes document generation, review and validation out of the main legacy application.</p>
       </div>
       <div className="grid gap-3">
         <h3 className={title}>Three research themes</h3>
